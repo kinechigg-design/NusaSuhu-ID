@@ -1,0 +1,958 @@
+<!DOCTYPE html> <html lang="id"> <head> <meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NusaSuhu Indonesia — Muhammad Afif Fakhrullah</title>
+<style>
+/* 1. DESIGN TOKENS & TEMA SISTEM (MANDIRI TANPA CDN EKSTERNAL) */
+:root { --bg-app: #f0f4f8; --bg-surface: #ffffff; --bg-surface-soft: #f8fafc; --bg-card-alt: #f1f5f9; --text-primary: #0f172a; --text-secondary: #475569; --text-muted: #64748b; --border-color: #e2e8f0; --accent: #f97316; --accent-hover: #ea580c; --accent-soft: #fff7ed; --accent-lime: #84cc16; --navy-card: #0f172a; --ocean-start: #ccecf7; --ocean-end: #9ad8ee; --land-fill: #2563eb; --land-hover: #1d4ed8; --land-stroke: #ffffff; --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05); --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08); --shadow-lg: 0 20px 45px rgba(15, 23, 42, 0.16); --radius-xl: 24px; --radius-lg: 18px; --radius-md: 12px; --anim-speed: 1; }
+body.dark-theme { --bg-app: #090d16; --bg-surface: #111827; --bg-surface-soft: #1f2937; --bg-card-alt: #1e293b; --text-primary: #f8fafc; --text-secondary: #cbd5e1; --text-muted: #94a3b8; --border-color: #1f2937; --accent: #fb923c; --accent-hover: #f97316; --accent-soft: rgba(251, 146, 60, 0.14); --navy-card: #020617; --ocean-start: #0c233a; --ocean-end: #081829; --land-fill: #0284c7; --land-hover: #0369a1; --land-stroke: #0f172a; --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35); --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.45); --shadow-lg: 0 22px 50px rgba(0, 0, 0, 0.65); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; background: var(--bg-app); color: var(--text-primary); min-height: 100vh; line-height: 1.5; transition: background 0.25s ease, color 0.25s ease; }
+/* 2. LAYOUT UTAMA (SIDEBAR + AREA KONTEN) */
+.app-container { display: flex; min-height: 100vh; max-width: 1540px; margin: 0 auto; }
+.sidebar { width: 274px; background: var(--bg-surface); border-right: 1px solid var(--border-color); padding: 24px 18px; display: flex; flex-direction: column; justify-content: space-between; position: sticky; top: 0; height: 100vh; z-index: 45; transition: transform 0.3s ease, background 0.25s ease; }
+.brand-box { display: flex; align-items: center; gap: 12px; padding: 4px 8px 18px; border-bottom: 1px solid var(--border-color); }
+.brand-icon { width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #f97316, #fbbf24); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(249, 115, 22, 0.3); flex-shrink: 0; }
+.brand-title { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; }
+.brand-sub { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+.profile-card { margin: 16px 0; padding: 13px 14px; border-radius: var(--radius-lg); background: var(--bg-surface-soft); border: 1px solid var(--border-color); display: flex; align-items: center; gap: 12px; }
+.avatar-circle { width: 46px; height: 46px; border-radius: 50%; overflow: hidden; flex-shrink: 0; border: 2px solid var(--accent); background: #dbeafe; }
+.profile-name { font-size: 13px; font-weight: 800; color: var(--text-primary); text-transform: capitalize; line-height: 1.25; }
+.profile-role { font-size: 11px; color: var(--accent); font-weight: 700; margin-top: 2px; }
+.nav-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.nav-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; border: none; border-radius: 14px; background: transparent; color: var(--text-secondary); font-size: 13.5px; font-weight: 600; cursor: pointer; text-align: left; transition: all 0.2s ease; }
+.nav-btn:hover { background: var(--bg-surface-soft); color: var(--text-primary); }
+.nav-btn.active { background: var(--accent); color: #ffffff; box-shadow: 0 6px 16px rgba(249, 115, 22, 0.28); }
+.nav-btn svg { width: 19px; height: 19px; flex-shrink: 0; }
+.sidebar-footer-stack { display: flex; flex-direction: column; gap: 8px; }
+.status-pill { padding: 10px 12px; border-radius: 13px; font-size: 11.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; border: 1px solid transparent; }
+.status-pill.live { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.28); color: #059669; }
+.status-pill.cache { background: rgba(59, 130, 246, 0.12); border-color: rgba(59, 130, 246, 0.28); color: #2563eb; }
+.status-pill.offline { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.32); color: #b45309; }
+body.dark-theme .status-pill.live { color: #34d399; }
+body.dark-theme .status-pill.cache { color: #60a5fa; }
+body.dark-theme .status-pill.offline { color: #fbbf24; }
+.pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: pulseGlow 1.8s infinite; flex-shrink: 0; }
+.main-area { flex: 1; padding: 22px 26px; overflow-x: hidden; }
+/* 3. TOP HEADER, PENCARIAN GLOBAL + GPS & TOGGLE SATUAN */
+.topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 22px; }
+.greeting-title { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+.greeting-sub { font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.topbar-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.search-box { position: relative; width: 325px; max-width: 100%; }
+.search-input { width: 100%; padding: 10px 16px 10px 38px; border-radius: 999px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary); font-size: 13px; outline: none; box-shadow: var(--shadow-sm); transition: border-color 0.2s, box-shadow 0.2s; }
+.search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.16); }
+.search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--text-muted); width: 16px; height: 16px; pointer-events: none; }
+.search-results { position: absolute; top: calc(100% + 8px); left: 0; right: 0; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 16px; box-shadow: var(--shadow-lg); max-height: 320px; overflow-y: auto; z-index: 70; display: none; }
+.search-results.open { display: block; }
+.search-group-title { padding: 7px 14px; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); background: var(--bg-surface-soft); border-bottom: 1px solid var(--border-color); }
+.search-item { width: 100%; padding: 10px 14px; border: none; background: transparent; color: var(--text-primary); display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; cursor: pointer; text-align: left; border-bottom: 1px solid var(--border-color); }
+.search-item:last-child { border-bottom: none; }
+.search-item:hover { background: var(--accent-soft); }
+.gps-btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 13px; border-radius: 999px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary); font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: var(--shadow-sm); transition: all 0.2s ease; }
+.gps-btn:hover { border-color: var(--accent); color: var(--accent); }
+.sync-mini-btn { display: inline-flex; align-items: center; gap: 5px; padding: 9px 13px; border-radius: 999px; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary); font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: var(--shadow-sm); transition: all 0.2s ease; }
+.sync-mini-btn:hover { border-color: #2563eb; color: #2563eb; }
+.unit-toggle-pill { display: inline-flex; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 999px; padding: 3px; box-shadow: var(--shadow-sm); }
+.unit-btn { border: none; background: transparent; color: var(--text-secondary); font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 999px; cursor: pointer; transition: all 0.2s; }
+.unit-btn.active { background: var(--accent); color: #ffffff; }
+.mobile-menu-btn { display: none; border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary); width: 42px; height: 42px; border-radius: 12px; align-items: center; justify-content: center; cursor: pointer; }
+/* 4. GRID DASHBOARD UTAMA (PETA INTERAKTIF + PANEL SUHU BERGAMBAR) */
+.dashboard-grid { display: grid; grid-template-columns: 1.32fr 1fr; gap: 22px; align-items: start; }
+.card { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-xl); padding: 20px; box-shadow: var(--shadow-sm); }
+.region-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.region-chip { border: 1px solid var(--border-color); background: var(--bg-surface-soft); color: var(--text-secondary); font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; cursor: pointer; transition: all 0.2s; }
+.region-chip:hover { border-color: var(--accent); color: var(--accent); }
+.region-chip.active { background: var(--navy-card); color: #ffffff; border-color: var(--navy-card); }
+body.dark-theme .region-chip.active { background: var(--accent); border-color: var(--accent); }
+.map-viewport { position: relative; width: 100%; height: 425px; border-radius: var(--radius-lg); background: linear-gradient(160deg, var(--ocean-start) 0%, var(--ocean-end) 100%); overflow: hidden; border: 1px solid var(--border-color); user-select: none; touch-action: none; }
+.map-svg { width: 100%; height: 100%; display: block; cursor: grab; }
+.map-svg:active { cursor: grabbing; }
+.island-shape { fill: var(--land-fill); stroke: var(--land-stroke); stroke-width: 1.5; transition: fill 0.25s ease; cursor: pointer; }
+.island-shape:hover { fill: var(--land-hover); }
+.city-pin-group { cursor: pointer; transition: transform 0.2s ease; }
+.city-pin-group:hover .pin-dot { r: 7.5; }
+.pin-pulse { fill: rgba(249, 115, 22, 0.35); animation: svgPinPulse 1.8s infinite ease-out; transform-box: fill-box; transform-origin: center; }
+.map-controls { position: absolute; right: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 6px; z-index: 15; }
+.map-ctrl-btn { width: 36px; height: 36px; border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.5); background: rgba(15, 23, 42, 0.86); color: #ffffff; font-size: 16px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(6px); transition: transform 0.15s, background 0.15s; }
+.map-ctrl-btn:hover { background: var(--accent); transform: scale(1.05); }
+.map-legend-badge { position: absolute; left: 14px; bottom: 14px; background: rgba(255, 255, 255, 0.92); color: #0f172a; padding: 8px 12px; border-radius: 12px; font-size: 11px; font-weight: 700; box-shadow: var(--shadow-sm); backdrop-filter: blur(6px); pointer-events: none; }
+.quick-cities-strip { margin-top: 15px; }
+.quick-cities-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.quick-cities-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.mini-city-card { padding: 10px 12px; border-radius: 14px; border: 1px solid var(--border-color); background: var(--bg-surface-soft); cursor: pointer; text-align: left; transition: all 0.2s; display: flex; flex-direction: column; gap: 4px; }
+.mini-city-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.mini-city-card.active { background: var(--accent-soft); border-color: var(--accent); }
+/* 5. PANEL DETAIL SUHU BERGAMBAR SEBELAH KANAN PETA */
+.weather-detail-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.scenery-banner { position: relative; width: 100%; height: 235px; overflow: hidden; }
+.scenery-banner svg { width: 100%; height: 100%; display: block; }
+.scenery-overlay-top { position: absolute; top: 14px; left: 16px; right: 16px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; z-index: 5; }
+.city-pill-badge { background: rgba(15, 23, 42, 0.76); backdrop-filter: blur(8px); color: #ffffff; padding: 8px 13px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.18); }
+.city-pill-name { font-size: 15.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.city-pill-prov { font-size: 11px; color: #e2e8f0; margin-top: 2px; }
+.featured-tag { background: #facc15; color: #0f172a; font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; text-transform: uppercase; }
+.source-tag { padding: 5px 10px; border-radius: 11px; font-size: 11px; font-weight: 800; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); backdrop-filter: blur(6px); white-space: nowrap; }
+.source-tag.live { background: rgba(16, 185, 129, 0.92); color: #ffffff; }
+.source-tag.cache { background: rgba(37, 99, 235, 0.92); color: #ffffff; }
+.source-tag.offline { background: rgba(245, 158, 11, 0.95); color: #0f172a; }
+.scenery-overlay-bottom { position: absolute; bottom: 14px; left: 16px; right: 16px; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; z-index: 5; }
+.hero-temp-box { background: rgba(255, 255, 255, 0.94); color: #0f172a; padding: 10px 15px; border-radius: 16px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16); backdrop-filter: blur(6px); }
+.hero-temp-value { font-size: 36px; font-weight: 900; line-height: 1; letter-spacing: -1px; }
+.hero-temp-cond { font-size: 12px; font-weight: 700; color: #ea580c; margin-top: 4px; }
+.landmark-caption { background: rgba(15, 23, 42, 0.76); color: #f8fafc; font-size: 11px; font-weight: 600; padding: 6px 11px; border-radius: 10px; backdrop-filter: blur(6px); max-width: 54%; text-align: right; }
+.detail-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 15px; }
+.city-desc-box { font-size: 12.5px; color: var(--text-secondary); background: var(--bg-surface-soft); padding: 11px 14px; border-radius: 13px; border-left: 3.5px solid var(--accent); }
+.metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.metric-item { background: var(--bg-surface-soft); border: 1px solid var(--border-color); border-radius: 15px; padding: 11px 13px; display: flex; align-items: center; gap: 11px; }
+.metric-icon { width: 36px; height: 36px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.metric-label { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+.metric-val { font-size: 14.5px; font-weight: 800; color: var(--text-primary); }
+.hourly-box { background: var(--bg-surface-soft); border: 1px solid var(--border-color); border-radius: 16px; padding: 13px 14px; }
+.hourly-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.hourly-slots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; text-align: center; margin-top: 6px; }
+.slot-chip { padding: 6px 2px; border-radius: 10px; background: var(--bg-surface); border: 1px solid var(--border-color); }
+/* 5B. PANEL EFEK SUHU PADA TUBUH (DI BAWAH TREN SUHU) */
+.body-box { background: var(--bg-surface-soft); border: 1px solid var(--border-color); border-radius: 16px; padding: 14px; }
+.body-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.zone-badge { color: #fff; font-size: 11.5px; font-weight: 800; padding: 4px 11px; border-radius: 999px; }
+.body-scale { margin: 14px 0 4px; }
+.scale-bar { position: relative; height: 10px; border-radius: 999px; background: linear-gradient(90deg, #38bdf8 0%, #22c55e 25%, #facc15 50%, #f97316 75%, #dc2626 100%); }
+.scale-marker { position: absolute; top: -5px; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 3px solid #0f172a; transform: translateX(-50%); box-shadow: 0 2px 8px rgba(0, 0, 0, .3); transition: left .4s ease; }
+.scale-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-muted); font-weight: 700; margin-top: 6px; }
+.body-visual { margin-top: 10px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 14px; padding: 8px; }
+.body-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; font-size: 11.5px; font-weight: 700; }
+.flow-chip { background: var(--bg-surface); border: 1px solid var(--border-color); padding: 5px 10px; border-radius: 999px; }
+.flow-arrow { color: var(--accent); font-weight: 900; }
+.body-humid-note { margin-top: 10px; font-size: 12px; padding: 9px 12px; border-radius: 12px; background: var(--accent-soft); color: var(--text-primary); border-left: 3.5px solid var(--accent); }
+.body-info-grid { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.body-info-card { background: var(--bg-surface); border: 1px solid var(--border-color); border-left-width: 4px; border-radius: 13px; padding: 11px 13px; }
+.body-info-card h4 { font-size: 13px; font-weight: 800; margin-bottom: 6px; color: var(--text-primary); }
+.body-info-card ul { padding-left: 18px; font-size: 12px; color: var(--text-secondary); line-height: 1.55; }
+.body-info-card li { margin-bottom: 3px; }
+.body-disclaimer { font-size: 10.5px; color: var(--text-muted); margin-top: 10px; }
+/* 6. HALAMAN SEKUNDER (PRAKIRAAN 7 HARI, PENGATURAN, TENTANG) */
+.view-section { display: none; }
+.view-section.active { display: block; animation: fadeIn 0.25s ease; }
+.forecast-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-top: 18px; }
+.forecast-day-card { background: var(--bg-surface-soft); border: 1px solid var(--border-color); border-radius: 20px; padding: 18px 14px; text-align: center; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; align-items: center; gap: 9px; }
+.forecast-day-card.today { background: linear-gradient(155deg, #0f172a, #1e293b); color: #ffffff; border-color: #f97316; }
+.settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+.setting-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--border-color); }
+.setting-row:last-child { border-bottom: none; }
+.select-control, .text-control { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-surface-soft); color: var(--text-primary); font-size: 13px; font-weight: 600; outline: none; }
+.btn-primary { background: var(--accent); color: #ffffff; border: none; padding: 10px 18px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-secondary { padding: 10px 16px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-surface-soft); color: var(--text-primary); font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+.toast { position: fixed; bottom: 22px; right: 22px; background: #0f172a; color: #ffffff; padding: 12px 18px; border-radius: 14px; font-size: 13px; font-weight: 700; box-shadow: var(--shadow-lg); border-left: 4px solid #84cc16; z-index: 120; opacity: 0; transform: translateY(15px); pointer-events: none; transition: all 0.25s ease; }
+.toast.show { opacity: 1; transform: translateY(0); }
+/* 7. ANIMASI & RESPONSIF MOBILE */
+@keyframes pulseGlow { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: 0.55; } }
+@keyframes svgPinPulse { 0% { transform: scale(0.8); opacity: 0.9; } 100% { transform: scale(2.4); opacity: 0; } }
+@keyframes floatCloud { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(10px); } }
+@keyframes rainDrop { 0% { transform: translateY(-6px); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
+@keyframes spinSun { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes heartBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); } }
+@keyframes shiverShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
+.anim-cloud { animation: floatCloud calc(5s / var(--anim-speed)) ease-in-out infinite; }
+.anim-rain { animation: rainDrop calc(1.1s / var(--anim-speed)) linear infinite; }
+.anim-sun { transform-origin: center; transform-box: fill-box; animation: spinSun calc(24s / var(--anim-speed)) linear infinite; }
+.anim-heart { transform-box: fill-box; transform-origin: center; animation: heartBeat 1s ease-in-out infinite; }
+.anim-shiver { animation: shiverShake .14s linear infinite; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 1120px) {
+  .dashboard-grid { grid-template-columns: 1fr; }
+  .map-viewport { height: 360px; }
+}
+@media (max-width: 820px) {
+  .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); box-shadow: var(--shadow-lg); }
+  .mobile-menu-btn { display: flex; }
+  .main-area { padding: 18px 15px; }
+  .quick-cities-grid { grid-template-columns: repeat(2, 1fr); }
+}
+/* SPLASH SCREEN */
+#sp-splash{ position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center; cursor:pointer;overflow:hidden; background:linear-gradient(160deg,var(--ocean-start),var(--ocean-end)); }
+#sp-splash::before{content:"";position:absolute;inset:0; background-image:linear-gradient(rgba(255,255,255,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.22) 1px,transparent 1px); background-size:40px 40px;animation:sp-grid 12s linear infinite}
+@keyframes sp-grid{to{background-position:40px 40px}}
+#sp-splash::after{content:"";position:absolute;width:520px;height:520px;border-radius:50%; background:radial-gradient(circle,rgba(249,115,22,.28),transparent 65%);animation:sp-glow 3s ease-in-out infinite alternate}
+@keyframes sp-glow{from{transform:scale(.8)}to{transform:scale(1.15)}}
+#sp-logo{position:relative;z-index:2;width:min(68vw,300px);height:min(68vw,300px)}
+#sp-logo svg{width:100%;height:100%;overflow:visible}
+.sp-outline{fill:var(--bg-surface);stroke:var(--text-primary);stroke-width:6}
+#sp-tube{animation:sp-trY 1.1s cubic-bezier(.2,.9,.3,1.15) .2s both}
+@keyframes sp-trY{from{transform:translateY(300px);opacity:0}to{transform:none;opacity:1}}
+#sp-bulb{transform-origin:200px 285px;animation:sp-dil 1s cubic-bezier(.2,1.6,.4,1) .9s both}
+#sp-bulbfill{transform-origin:200px 285px;animation:sp-dil2 1.1s cubic-bezier(.2,1.6,.4,1) 1.2s both}
+@keyframes sp-dil{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes sp-dil2{from{transform:scale(0)}60%{transform:scale(1.3)}to{transform:scale(1)}}
+#sp-mercury{transform-box:fill-box;transform-origin:bottom;animation:sp-rise 1.4s cubic-bezier(.3,.9,.3,1) 1.8s both}
+@keyframes sp-rise{from{transform:scaleY(0)}to{transform:scaleY(.62)}}
+#sp-sunMove{animation:sp-sunIn 1.2s cubic-bezier(.2,.9,.3,1.1) 1.4s both}
+@keyframes sp-sunIn{from{transform:translateX(-220px);opacity:0}to{transform:none;opacity:1}}
+#sp-sunBody{transform-origin:125px 110px;animation:sp-sunScale 1.2s cubic-bezier(.2,1.4,.4,1) 1.4s both}
+@keyframes sp-sunScale{from{transform:scale(.2)}to{transform:scale(1)}}
+#sp-rays{transform-origin:125px 110px;animation:sp-spin 1.6s cubic-bezier(.2,.8,.2,1) 2.1s both,sp-idle 14s linear 3.7s infinite}
+@keyframes sp-spin{from{transform:rotate(-360deg) scale(.2);opacity:0}to{transform:none;opacity:1}}
+@keyframes sp-idle{to{transform:rotate(360deg)}}
+#sp-ticks{transform-origin:200px 0;animation:sp-flip 1.2s cubic-bezier(.6,0,.2,1) 3.1s both}
+@keyframes sp-flip{0%{transform:scaleX(-1);opacity:0}15%{opacity:1}100%{transform:scaleX(1);opacity:1}}
+#sp-axis{stroke:var(--accent);stroke-width:2;stroke-dasharray:7 7;opacity:0;transform-origin:200px 220px;animation:sp-ax 1.6s 3s both}
+@keyframes sp-ax{0%{opacity:0;transform:scaleY(0)}25%{opacity:.9;transform:scaleY(1)}75%{opacity:.9}100%{opacity:0}}
+#sp-text{position:relative;z-index:2;text-align:center;transition:opacity .35s,transform .35s}
+#sp-title{display:flex;justify-content:center;font-weight:800;font-size:clamp(1.9rem,7vw,2.7rem);letter-spacing:-.5px;color:var(--text-primary)}
+#sp-title span{display:inline-block;opacity:0;animation:sp-ltr .7s cubic-bezier(.2,1.4,.4,1) both}
+#sp-title .sp-acc{color:var(--accent);margin-left:.3em}
+@keyframes sp-ltr{from{opacity:0;transform:translateY(24px) scale(.5)}to{opacity:1;transform:none}}
+.sp-sub{font-size:.8rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-secondary);opacity:0;animation:sp-fd .8s 4.1s both}
+.sp-hello{margin-top:10px;font-size:.85rem;color:var(--text-secondary);opacity:0;animation:sp-fd .8s 4.4s both}
+.sp-hello b{color:var(--accent);text-transform:capitalize}
+.sp-hint{margin-top:14px;font-size:.7rem;letter-spacing:.2em;color:var(--text-muted);opacity:0;animation:sp-fd .8s 4.8s both}
+@keyframes sp-fd{to{opacity:.95}}
+#sp-splash.sp-leaving #sp-text{opacity:0;transform:translateY(16px)}
+body.sp-enter .sidebar{animation:sp-sb .8s cubic-bezier(.2,.8,.2,1) .35s backwards}
+body.sp-enter .topbar{animation:sp-up .7s cubic-bezier(.2,.8,.2,1) .5s backwards}
+body.sp-enter .dashboard-grid>.card:nth-child(1){animation:sp-up .8s cubic-bezier(.2,.8,.2,1) .65s backwards}
+body.sp-enter .dashboard-grid>.card:nth-child(2){animation:sp-up .8s cubic-bezier(.2,.8,.2,1) .8s backwards}
+@keyframes sp-sb{from{opacity:0;translate:-48px 0}}
+@keyframes sp-up{from{opacity:0;translate:0 28px;scale:.97}}
+.sp-pop{animation:sp-pop .75s cubic-bezier(.2,1.6,.4,1)}
+@keyframes sp-pop{0%{scale:.6}45%{scale:1.3;box-shadow:0 0 0 14px rgba(249,115,22,.25)}100%{scale:1}}
+@media (prefers-reduced-motion:reduce) {
+  #sp-splash *,#sp-splash::before,#sp-splash::after{animation-duration:.01s!important;animation-delay:0s!important}
+}
+</style>
+</head> <body>
+<!-- SPLASH SCREEN -->
+<div id="sp-splash"> <div id="sp-logo"> <svg viewBox="0 0 400 400" role="img" aria-label="Logo NusaSuhu"> <defs>
+<linearGradient id="sp-hg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff8f8f"/><stop offset="1" stop-color="#f97316"/></linearGradient>
+<clipPath id="sp-clip"><rect x="188" y="72" width="24" height="200" rx="12"/></clipPath> </defs>
+<line id="sp-axis" x1="200" y1="40" x2="200" y2="380"/> <g id="sp-sunMove">
+<g id="sp-rays" stroke="#facc15" stroke-width="6" stroke-linecap="round"></g>
+<circle id="sp-sunBody" cx="125" cy="110" r="31" fill="#facc15"/> </g> <g id="sp-tube">
+<rect class="sp-outline" x="185" y="70" width="30" height="205" rx="15"/>
+<g clip-path="url(#sp-clip)"><rect id="sp-mercury" x="193" y="82" width="14" height="196" rx="7" fill="url(#sp-hg)"/></g>
+</g> <g id="sp-bulb"><circle class="sp-outline" cx="200" cy="285" r="38"/></g>
+<circle id="sp-bulbfill" cx="200" cy="285" r="26" fill="url(#sp-hg)"/>
+<g id="sp-ticks" stroke="#fb923c" stroke-width="5" stroke-linecap="round">
+<line x1="236" y1="190" x2="268" y2="190"/><line x1="236" y1="206" x2="258" y2="206"/>
+<line x1="236" y1="222" x2="268" y2="222"/><line x1="236" y1="238" x2="258" y2="238"/>
+<line x1="236" y1="254" x2="268" y2="254"/> </g> </svg> </div> <div id="sp-text"> <div id="sp-title"></div>
+<div class="sp-sub">Pantauan Suhu &amp; Cuaca Nusantara</div>
+<div class="sp-hello">Selamat datang, <b id="sp-name">muhammad afif fakhrullah</b></div>
+<div class="sp-hint">SENTUH UNTUK MASUK</div> </div> </div>
+<script>
+(function(){ try{ const p = JSON.parse(localStorage.getItem('nusasuhu_afif_prefs_v2') || '{}');
+    if (p.theme === 'dark') document.body.classList.add('dark-theme');
+    if (p.userName) document.getElementById('sp-name').textContent = p.userName; }catch(e){}
+  let r=''; for(let i=0;i<12;i++){const l=i%2===0;
+    r+=`<line x1="125" y1="${110-(l?44:42)}" x2="125" y2="${110-(l?60:54)}" transform="rotate(${i*30} 125 110)"/>`}
+  document.getElementById('sp-rays').innerHTML = r; document.getElementById('sp-title').innerHTML =
+    [...'NusaSuhu'].map((c,i)=>`<span style="animation-delay:${3.6+i*.06}s">${c}</span>`).join('') +
+    `<span class="sp-acc" style="animation-delay:${3.6+8*.06}s">ID</span>`;
+  const splash = document.getElementById('sp-splash'); const logo   = document.getElementById('sp-logo');
+  let leaving  = false; function findTarget(){
+    const cands = [document.querySelector('.brand-icon'), document.querySelector('.mobile-menu-btn')];
+    for (const el of cands){ if(!el) continue; const b = el.getBoundingClientRect();
+      if (b.width > 0 && b.left >= 0 && b.right <= innerWidth) return {el, b}; }
+    return {el:null, b:{left:20,top:20,width:44,height:44}}; } function enter(){ if (leaving) return; leaving = true;
+    const {el, b} = findTarget(); const lb  = logo.getBoundingClientRect();
+    const tcx = b.left + b.width/2,  tcy = b.top + b.height/2;
+    const dx  = tcx - (lb.left + lb.width/2), dy = tcy - (lb.top + lb.height/2); const sc  = b.width / (lb.width * .5);
+    const ease = 'cubic-bezier(.7,0,.3,1)'; const R = Math.hypot(innerWidth, innerHeight);
+    splash.classList.add('sp-leaving'); document.body.classList.add('sp-enter');
+    splash.style.clipPath = `circle(${R}px at ${tcx}px ${tcy}px)`; splash.offsetWidth;
+    splash.style.transition = `clip-path .95s ${ease}`; splash.style.clipPath = `circle(0px at ${tcx}px ${tcy}px)`;
+    logo.style.transition = `transform .95s ${ease}`; logo.style.transform  = `translate(${dx}px,${dy}px) scale(${sc})`;
+    setTimeout(()=>{ if(el) el.classList.add('sp-pop'); }, 800); setTimeout(()=>{ splash.remove(); }, 1100);
+    setTimeout(()=>{ document.body.classList.remove('sp-enter'); if(el) el.classList.remove('sp-pop'); }, 2600); }
+  splash.addEventListener('click', enter); setTimeout(enter, 6000); })();
+</script>
+<div class="app-container">
+<!-- SIDEBAR NAVIGASI KIRI -->
+<aside id="sidebar" class="sidebar"> <div> <div class="brand-box"> <div class="brand-icon">
+<svg width="28" height="28" viewBox="0 0 32 32" fill="none"> <circle cx="9" cy="10" r="4" fill="#FEF08A"/>
+<rect x="16" y="4" width="6" height="17" rx="3" fill="#fff"/> <circle cx="19" cy="23" r="5" fill="#fff"/>
+<rect x="18" y="10" width="2" height="12" rx="1" fill="#f97316"/> <circle cx="19" cy="23" r="3" fill="#f97316"/>
+<path d="M25 9h3M25 13h2M25 17h3" stroke="#FED7AA" stroke-width="1.6" stroke-linecap="round"/> </svg> </div> <div>
+<div class="brand-title">NusaSuhu ID</div> <div class="brand-sub">Pantauan Suhu & Cuaca</div> </div> </div>
+<div class="profile-card"> <div class="avatar-circle"> <svg viewBox="0 0 64 64" width="100%" height="100%"> <defs>
+<linearGradient id="avatarBg" x1="0" y1="0" x2="1" y2="1"> <stop offset="0%" stop-color="#fed7aa"/>
+<stop offset="100%" stop-color="#bae6fd"/> </linearGradient> </defs>
+<rect width="64" height="64" fill="url(#avatarBg)"/> <circle cx="32" cy="24" r="11" fill="#f1c27d"/>
+<path d="M21 22c0-7 5-11 11-11s11 4 11 11c-2-3-5-4-11-4s-9 1-11 4z" fill="#0f172a"/>
+<path d="M13 60c2-11 9-17 19-17s17 6 19 17" fill="#0f172a"/> <path d="M27 43l5 7 5-7" fill="#f97316"/> </svg> </div>
+<div> <div id="sidebar-user-name" class="profile-name">muhammad afif fakhrullah</div>
+<div class="profile-role">Pemantau Cuaca Nusantara</div> </div> </div> <nav class="nav-list">
+<button class="nav-btn active" data-view="dashboard" onclick="switchView('dashboard')">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<rect x="3" y="3" width="7" height="7" rx="1.5"/> <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+<rect x="3" y="14" width="7" height="7" rx="1.5"/> <rect x="14" y="14" width="7" height="7" rx="1.5"/> </svg>
+Dashboard Suhu </button> <button class="nav-btn" data-view="forecast" onclick="switchView('forecast')">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<rect x="3" y="4" width="18" height="18" rx="3"/> <line x1="16" y1="2" x2="16" y2="6"/>
+<line x1="8" y1="2" x2="8" y2="6"/> <line x1="3" y1="10" x2="21" y2="10"/> </svg> Prakiraan 7 Hari </button>
+<button class="nav-btn" data-view="settings" onclick="switchView('settings')">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"> <circle cx="12" cy="12" r="3"/>
+<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/>
+</svg> Pengaturan </button> <button class="nav-btn" data-view="about" onclick="switchView('about')">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"> <circle cx="12" cy="12" r="10"/>
+<line x1="12" y1="16" x2="12" y2="12"/> <line x1="12" y1="8" x2="12.01" y2="8"/> </svg> Tentang Aplikasi </button>
+</nav> </div> <div class="sidebar-footer-stack"> <div id="sidebar-data-badge" class="status-pill cache">
+<span class="pulse-dot"></span> <span id="sidebar-data-text">Memuat data cuaca...</span> </div>
+<div id="last-sync-info" style="font-size:11px; color:var(--text-muted); padding:0 4px;"> Sinkronisasi: menunggu...
+</div> </div> </aside>
+<!-- AREA KONTEN UTAMA -->
+<main class="main-area"> <header class="topbar"> <div style="display:flex; align-items:center; gap:12px;">
+<button class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Buka Menu">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+<line x1="3" y1="6" x2="21" y2="6"/> <line x1="3" y1="12" x2="21" y2="12"/> <line x1="3" y1="18" x2="21" y2="18"/>
+</svg> </button> <div>
+<h1 class="greeting-title">Halo, <span id="header-user-name" style="color:var(--accent); text-transform:capitalize;">muhammad afif fakhrullah</span> 👋</h1>
+<div class="greeting-sub"> <span>Klik pin atau area peta Indonesia (default: Tuban)</span>
+<span id="header-status-chip" class="status-pill cache" style="padding:2px 9px; font-size:10.5px;">
+<span class="pulse-dot"></span> <span id="header-status-text">Siap</span> </span> </div> </div> </div>
+<div class="topbar-controls"> <div class="search-box">
+<svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+<circle cx="11" cy="11" r="8"/> <line x1="21" y1="21" x2="16.65" y2="16.65"/> </svg> <input id="global-search"
+type="text" class="search-input" placeholder="Cari kota Indonesia & dunia (Tuban, Tokyo...)"
+oninput="handleSearchInput(this.value)" onfocus="handleSearchInput(this.value)" />
+<div id="search-results" class="search-results"></div> </div>
+<button class="gps-btn" onclick="detectGPSLocation()" title="Deteksi Lokasi GPS Anda">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+<circle cx="12" cy="12" r="3"/> <path d="M12 2v3m0 14v3M2 12h3m14 0h3"/> </svg> Lokasi Saya </button>
+<button class="sync-mini-btn" onclick="syncCurrentCity(true)" title="Sinkronkan suhu real-time sekarang">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/> <path d="M3 3v5h5"/>
+<path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/> <path d="M16 16h5v5"/> </svg> Sinkronkan </button>
+<div class="unit-toggle-pill"> <button id="btn-unit-c" class="unit-btn active" onclick="setUnit('C')">°C</button>
+<button id="btn-unit-f" class="unit-btn" onclick="setUnit('F')">°F</button> </div> </div> </header>
+<!-- VIEW 1: DASHBOARD SUHU (PETA INDONESIA + PANEL SUHU BERGAMBAR) -->
+<section id="view-dashboard" class="view-section active"> <div class="dashboard-grid"> <div class="card">
+<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+<div> <h2 style="font-size:17px; font-weight:800;">Peta Interaktif Suhu Kepulauan Indonesia</h2>
+<p style="font-size:12px; color:var(--text-secondary);">Klik titik kota, area pulau, atau gunakan zoom & geser (drag/swipe)</p>
+</div>
+<span id="city-count-badge" style="font-size:11.5px; font-weight:700; background:var(--accent-soft); color:var(--accent); padding:5px 11px; border-radius:999px;">
+52 Kota Terdaftar </span> </div> <div class="region-bar" id="region-filter-bar">
+<button class="region-chip active" data-region="all" onclick="focusRegion('all')">Semua Wilayah</button>
+<button class="region-chip" data-region="sumatra" onclick="focusRegion('sumatra')">Sumatra</button>
+<button class="region-chip" data-region="jawa" onclick="focusRegion('jawa')">Pulau Jawa (Tuban)</button>
+<button class="region-chip" data-region="balinusra" onclick="focusRegion('balinusra')">Bali & Nusra</button>
+<button class="region-chip" data-region="kalimantan" onclick="focusRegion('kalimantan')">Kalimantan</button>
+<button class="region-chip" data-region="sulawesi" onclick="focusRegion('sulawesi')">Sulawesi</button>
+<button class="region-chip" data-region="malukupapua" onclick="focusRegion('malukupapua')">Maluku & Papua</button>
+</div> <div class="map-viewport" id="map-viewport">
+<svg id="indonesia-map-svg" class="map-svg" viewBox="0 0 1000 440" preserveAspectRatio="xMidYMid meet"> <defs>
+<pattern id="seaGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+<path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="0.8"/> </pattern> </defs>
+<rect width="1000" height="440" fill="url(#seaGrid)" /> <g id="map-transform-group" transform="translate(0,0) scale(1)">
+<g id="islands-layer">
+<path class="island-shape" onclick="handleIslandClick('sumatra', event)" d="M46,66 L76,56 L112,86 L152,126 L192,166 L228,198 L242,232 L216,246 L186,222 L152,188 L114,150 L74,112 L44,82 Z" />
+<path class="island-shape" onclick="handleIslandClick('sumatra', event)" d="M248,204 L268,206 L270,222 L250,220 Z" />
+<path class="island-shape" onclick="handleIslandClick('sumatra', event)" d="M278,218 L294,218 L294,230 L278,230 Z" />
+<path class="island-shape" onclick="handleIslandClick('sumatra', event)" d="M214,142 L232,142 L232,152 L214,152 Z" />
+<path class="island-shape" onclick="handleIslandClick('jawa', event)" d="M248,266 L306,268 L368,276 L422,282 L456,288 L452,306 L402,304 L344,298 L286,292 L244,282 Z" />
+<path class="island-shape" onclick="handleIslandClick('jawa', event)" d="M412,272 L442,272 L442,279 L412,279 Z" />
+<path class="island-shape" onclick="handleIslandClick('balinusra', event)" d="M464,292 L482,292 L482,304 L464,304 Z" />
+<path class="island-shape" onclick="handleIslandClick('balinusra', event)" d="M490,294 L508,294 L508,306 L490,306 Z" />
+<path class="island-shape" onclick="handleIslandClick('balinusra', event)" d="M516,296 L554,296 L554,309 L516,309 Z" />
+<path class="island-shape" onclick="handleIslandClick('balinusra', event)" d="M566,296 L618,296 L618,308 L566,308 Z" />
+<path class="island-shape" onclick="handleIslandClick('balinusra', event)" d="M542,320 L574,320 L574,332 L542,332 Z" />
+<path class="island-shape" onclick="handleIslandClick('balinusra', event)" d="M604,324 L658,312 L664,326 L608,338 Z" />
+<path class="island-shape" onclick="handleIslandClick('kalimantan', event)" d="M332,146 L392,126 L448,96 L488,112 L506,144 L486,178 L472,216 L432,226 L382,222 L338,204 L322,174 Z" />
+<path class="island-shape" onclick="handleIslandClick('sulawesi', event)" d="M532,164 L568,154 L616,144 L622,158 L576,170 L574,194 L604,212 L592,238 L576,236 L568,210 L554,242 L534,242 L536,204 L526,184 Z" />
+<path class="island-shape" onclick="handleIslandClick('malukupapua', event)" d="M664,142 L688,136 L694,164 L678,176 L666,162 Z" />
+<path class="island-shape" onclick="handleIslandClick('malukupapua', event)" d="M658,208 L684,208 L684,220 L658,220 Z" />
+<path class="island-shape" onclick="handleIslandClick('malukupapua', event)" d="M694,206 L734,206 L734,222 L694,222 Z" />
+<path class="island-shape" onclick="handleIslandClick('malukupapua', event)" d="M764,174 L816,176 L836,196 L878,202 L942,212 L956,288 L912,292 L878,266 L832,250 L794,224 L762,196 Z" />
+</g> <g fill="rgba(255,255,255,0.68)" font-size="11" font-weight="800" letter-spacing="1.5" pointer-events="none">
+<text x="115" y="165" transform="rotate(42 115,165)">SUMATRA</text> <text x="330" y="288">JAWA</text>
+<text x="385" y="175">KALIMANTAN</text> <text x="536" y="198">SULAWESI</text> <text x="845" y="238">PAPUA</text> </g>
+<g id="city-pins-layer"></g> </g> </svg> <div class="map-legend-badge">
+🟠 Pin Oranye = Terpilih &nbsp;|&nbsp; Klik titik kota atau area pulau untuk update suhu </div>
+<div class="map-controls"> <button class="map-ctrl-btn" onclick="zoomMap(0.35)" title="Perbesar Peta">+</button>
+<button class="map-ctrl-btn" onclick="zoomMap(-0.35)" title="Perkecil Peta">−</button>
+<button class="map-ctrl-btn" onclick="focusRegion('all')" title="Reset Peta Indonesia">⌂</button> </div> </div>
+<div class="quick-cities-strip"> <div class="quick-cities-header">
+<span style="font-size:12.5px; font-weight:800;">Sorotan Kota (Termasuk Tuban):</span>
+<button onclick="switchView('forecast')" style="border:none; background:none; color:var(--accent); font-size:12px; font-weight:700; cursor:pointer;">Prakiraan 7 Hari →</button>
+</div> <div id="quick-cities-grid" class="quick-cities-grid"></div> </div> </div> <div class="card weather-detail-card">
+<div id="scenery-banner" class="scenery-banner"> <div id="scenery-svg-container" style="width:100%; height:100%;"></div>
+<div class="scenery-overlay-top"> <div class="city-pill-badge"> <div class="city-pill-name">
+<span id="detail-city-name">Tuban</span> <span id="detail-featured-badge" class="featured-tag">Bumi Wali</span> </div>
+<div id="detail-city-prov" class="city-pill-prov">Jawa Timur • Indonesia</div> </div>
+<span id="detail-source-tag" class="source-tag cache">⚡ Cadangan Lokal</span> </div>
+<div class="scenery-overlay-bottom"> <div class="hero-temp-box">
+<div id="detail-temp-main" class="hero-temp-value">31°C</div>
+<div id="detail-condition" class="hero-temp-cond">Cerah Berawan</div> </div>
+<div id="detail-landmark-text" class="landmark-caption"> Pesisir Pantura Tuban, Pantai Boom & Masjid Agung Tuban </div>
+</div> </div> <div class="detail-body"> <div id="detail-city-desc" class="city-desc-box">
+Kabupaten Tuban di pesisir utara Jawa Timur (Bumi Wali) dengan hembusan angin laut segar dan cuaca hangat tropis. </div>
+<div class="metrics-grid"> <div class="metric-item">
+<div class="metric-icon" style="background:#fff7ed; color:#f97316;">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+<path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/> </svg> </div> <div>
+<div class="metric-label">Terasa Seperti</div> <div id="detail-feels" class="metric-val">34°C</div> </div> </div>
+<div class="metric-item"> <div class="metric-icon" style="background:#eff6ff; color:#2563eb;">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/> </svg> </div> <div> <div class="metric-label">Kelembaban</div>
+<div id="detail-humidity" class="metric-val">74%</div> </div> </div> <div class="metric-item">
+<div class="metric-icon" style="background:#f0fdf4; color:#16a34a;">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+<path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/> </svg> </div>
+<div> <div class="metric-label">Kecepatan Angin</div> <div id="detail-wind" class="metric-val">19 km/j</div> </div>
+</div> <div class="metric-item"> <div class="metric-icon" style="background:#fefce8; color:#ca8a04;">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+<circle cx="12" cy="12" r="5"/> <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+<line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+<line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/> </svg> </div> <div>
+<div class="metric-label">Indeks UV & Tekanan</div> <div id="detail-uv" class="metric-val">UV 8 • 1011 hPa</div> </div>
+</div> </div> <div class="hourly-box"> <div class="hourly-header">
+<span style="font-size:13px; font-weight:800;">Tren Suhu Sepanjang Hari</span>
+<span id="hourly-range-label" style="font-size:11.5px; font-weight:700; color:var(--accent);">Min 26°C / Maks 32°C</span>
+</div> <svg id="hourly-curve-svg" viewBox="0 0 360 72" style="width:100%; height:72px; overflow:visible;"></svg>
+<div id="hourly-slots" class="hourly-slots"></div> </div> <div class="body-box" id="body-effect-box">
+<div class="body-head"> <span style="font-size:13px; font-weight:800;">🧍 Efek Suhu pada Tubuh</span>
+<span id="body-zone-badge" class="zone-badge">-</span> </div> <div id="body-effect-content"></div> </div> </div> </div>
+</div> </section>
+<!-- VIEW 2: PRAKIRAAN 7 HARI -->
+<section id="view-forecast" class="view-section"> <div class="card">
+<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;"> <div>
+<h2 style="font-size:19px; font-weight:800;">Prakiraan Cuaca 7 Hari — <span id="forecast-city-title" style="color:var(--accent);">Tuban, Jawa Timur</span></h2>
+<p id="forecast-subtitle" style="font-size:12.5px; color:var(--text-secondary);">Suhu harian, kondisi cuaca, kelembaban, dan peluang hujan</p>
+</div> <div style="display:flex; gap:8px;">
+<button class="btn-secondary" onclick="syncCurrentCity(true)">Sinkronkan 7 Hari</button>
+<button class="btn-primary" onclick="switchView('dashboard')">← Kembali ke Peta</button> </div> </div>
+<div id="forecast-grid" class="forecast-grid"></div> </div> </section>
+<!-- VIEW 3: PENGATURAN -->
+<section id="view-settings" class="view-section"> <div class="settings-grid"> <div class="card">
+<h2 style="font-size:18px; font-weight:800; margin-bottom:4px;">Pengaturan Aplikasi & Sinkronisasi</h2>
+<p style="font-size:12.5px; color:var(--text-secondary); margin-bottom:12px;">Preferensi tersimpan otomatis ke localStorage browser Anda</p>
+<div class="setting-row"> <div> <div style="font-size:13.5px; font-weight:700;">Nama Pengguna</div>
+<div style="font-size:12px; color:var(--text-secondary);">Ditampilkan pada header & profil</div> </div>
+<input id="setting-name" type="text" class="text-control" value="muhammad afif fakhrullah" /> </div>
+<div class="setting-row"> <div> <div style="font-size:13.5px; font-weight:700;">Satuan Suhu</div>
+<div style="font-size:12px; color:var(--text-secondary);">Celcius (°C) atau Fahrenheit (°F)</div> </div>
+<select id="setting-unit" class="select-control" onchange="setUnit(this.value)"> <option value="C">Celcius (°C)</option>
+<option value="F">Fahrenheit (°F)</option> </select> </div> <div class="setting-row"> <div>
+<div style="font-size:13.5px; font-weight:700;">Tema Tampilan</div>
+<div style="font-size:12px; color:var(--text-secondary);">Mode Terang atau Gelap</div> </div>
+<select id="setting-theme" class="select-control" onchange="setTheme(this.value)">
+<option value="light">Mode Terang</option> <option value="dark">Mode Gelap</option> </select> </div>
+<div class="setting-row"> <div> <div style="font-size:13.5px; font-weight:700;">Kota Sorotan / Default</div>
+<div style="font-size:12px; color:var(--text-secondary);">Kota utama saat aplikasi dibuka</div> </div>
+<select id="setting-default-city" class="select-control"></select> </div> <div class="setting-row"> <div>
+<div style="font-size:13.5px; font-weight:700;">Sinkronisasi Otomatis</div>
+<div style="font-size:12px; color:var(--text-secondary);">Ambil suhu real-time Open-Meteo saat kota dipilih/dibuka</div>
+</div> <select id="setting-auto-sync" class="select-control" onchange="setAutoSync(this.value === 'true')">
+<option value="true">Aktif (Otomatis)</option> <option value="false">Nonaktif (Manual / Offline)</option> </select>
+</div> <div class="setting-row"> <div> <div style="font-size:13.5px; font-weight:700;">Kecepatan Animasi SVG</div>
+<div style="font-size:12px; color:var(--text-secondary);">Atur animasi awan, matahari & hujan</div> </div>
+<select id="setting-anim" class="select-control" onchange="setAnimSpeed(this.value)"> <option value="1">Normal</option>
+<option value="1.8">Cepat</option> <option value="0.001">Statis</option> </select> </div>
+<div style="margin-top:16px; display:flex; flex-wrap:wrap; gap:10px;">
+<button class="btn-primary" onclick="saveSettings()">Simpan Pengaturan</button>
+<button class="btn-secondary" onclick="syncCurrentCity(true)">Sinkronkan Sekarang</button>
+<button class="btn-secondary" onclick="clearWeatherCache()">Hapus Cache</button> </div> </div>
+<div class="card" style="background:linear-gradient(150deg, #0f172a, #1e293b); color:#ffffff; border:none;">
+<h3 style="font-size:17px; font-weight:800; color:#facc15;">Arsitektur Hybrid Online & Offline</h3>
+<p style="font-size:13px; color:#cbd5e1; margin-top:8px;">
+Dirancang untuk <strong>muhammad afif fakhrullah</strong> dalam satu berkas <code>index.html</code> yang tetap berjalan mulus tanpa internet maupun saat terhubung ke Open-Meteo.
+</p>
+<div style="margin-top:16px; padding:15px; border-radius:16px; background:rgba(255,255,255,0.07); display:flex; flex-direction:column; gap:9px; font-size:12.5px;">
+<div>🌐 <strong>Open-Meteo Forecast & Geocoding API</strong>: suhu aktual, kelembaban, angin, UV, tekanan & pencarian kota global.</div>
+<div>💾 <strong>Cache Otomatis localStorage</strong>: menyimpan hasil sinkronisasi terakhir agar bisa diakses ulang saat offline.</div>
+<div>⚡ <strong>Cadangan Lokal 52 Kota Indonesia</strong>: data bawaan lengkap termasuk Tuban apabila tidak ada cache atau internet.</div>
+</div> </div> </div> </section>
+<!-- VIEW 4: TENTANG APLIKASI -->
+<section id="view-about" class="view-section"> <div class="card" style="max-width:840px;">
+<div style="display:flex; align-items:center; gap:14px; margin-bottom:16px;">
+<div class="brand-icon" style="width:52px; height:52px;"> <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+<circle cx="19" cy="12" r="5.5" fill="#FEF08A"/>
+<path d="M9 24h14a5 5 0 0 0 .5-9.98A7 7 0 0 0 10.2 15.5 4.5 4.5 0 0 0 9 24z" fill="#FFFFFF"/> </svg> </div> <div>
+<h2 style="font-size:20px; font-weight:800;">NusaSuhu Indonesia</h2>
+<p style="font-size:13px; color:var(--accent); font-weight:700;">Edisi Khusus: muhammad afif fakhrullah</p> </div>
+</div> <p style="font-size:14px; color:var(--text-secondary); margin-bottom:14px;">
+Aplikasi pemantauan suhu dan cuaca berbasis satu file <code>index.html</code> untuk Visual Studio Code. Menampilkan <strong>52 kota & kabupaten di Indonesia</strong> (dengan <strong>Tuban, Jawa Timur</strong> sebagai sorotan utama), pencarian kota Indonesia maupun luar negeri, deteksi lokasi GPS, serta ilustrasi pemandangan SVG animatif.
+</p> <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin-top:16px;">
+<div style="padding:15px; border-radius:16px; background:var(--bg-surface-soft); border:1px solid var(--border-color);">
+<div style="font-weight:800; font-size:13.5px; margin-bottom:4px;">🗺️ Peta Nusantara Interaktif</div>
+<div style="font-size:12px; color:var(--text-secondary);">Filter per pulau, perbesar/perkecil, geser peta, dan klik pin atau area pulau untuk melihat suhu di panel kanan.</div>
+</div>
+<div style="padding:15px; border-radius:16px; background:var(--bg-surface-soft); border:1px solid var(--border-color);">
+<div style="font-weight:800; font-size:13.5px; margin-bottom:4px;">🎨 Ilustrasi SVG Dinamis</div>
+<div style="font-size:12px; color:var(--text-secondary);">Beradaptasi dengan kondisi cuaca (cerah, berawan, hujan) dan lanskap wilayah (pesisir/Tuban, pegunungan, kota).</div>
+</div>
+<div style="padding:15px; border-radius:16px; background:var(--bg-surface-soft); border:1px solid var(--border-color);">
+<div style="font-weight:800; font-size:13.5px; margin-bottom:4px;">🔄 Real-Time + Cache Offline</div>
+<div style="font-size:12px; color:var(--text-secondary);">Sinkronisasi otomatis/manual lewat Open-Meteo dengan penyimpanan cache localStorage & data cadangan lokal.</div>
+</div>
+<div style="padding:15px; border-radius:16px; background:var(--bg-surface-soft); border:1px solid var(--border-color);">
+<div style="font-weight:800; font-size:13.5px; margin-bottom:4px;">🧍 Efek Suhu pada Tubuh</div>
+<div style="font-size:12px; color:var(--text-secondary);">Visual tubuh manusia, cara tubuh menstabilkan suhu otomatis, efek kesehatan, dan tips sesuai suhu terasa.</div>
+</div> </div> </div> </section> </main> </div> <div id="toast" class="toast">Berhasil memperbarui data!</div>
+<script>
+    /* 1. DATA CADANGAN LOKAL 52 KOTA INDONESIA (TERMASUK TUBAN) */
+    const INDONESIA_CITIES = [
+      { id: 'tuban', name: 'Tuban', prov: 'Jawa Timur', region: 'jawa', lat: -6.8976, lon: 112.0649, x: 394, y: 277, temp: 31, feels: 34, hum: 74, wind: 19, uv: 8, press: 1011, cond: 'Cerah Berawan', sky: 'sunny', scene: 'coastal', featured: 'Bumi Wali', landmark: 'Pesisir Pantura Tuban, Pantai Boom & Masjid Agung', desc: 'Kabupaten Tuban di pesisir utara Jawa Timur (Bumi Wali) dengan hembusan angin laut segar dan cuaca hangat tropis.', hourly: [26, 29, 31, 32, 29, 27], forecast7: [31, 32, 30, 31, 32, 29, 30] },
+      { id: 'serang', name: 'Serang', prov: 'Banten', region: 'jawa', lat: -6.1202, lon: 106.1503, x: 254, y: 271, temp: 31, feels: 34, hum: 76, wind: 14, uv: 8, press: 1011, cond: 'Cerah Berawan', sky: 'sunny', scene: 'city', landmark: 'Masjid Agung Banten & Pesisir Selat Sunda', desc: 'Ibu kota Banten di bagian barat Pulau Jawa dengan iklim tropis pesisir.', hourly: [26, 29, 31, 32, 29, 27], forecast7: [31, 31, 30, 31, 32, 30, 31] },
+      { id: 'tangerang', name: 'Tangerang', prov: 'Banten', region: 'jawa', lat: -6.1783, lon: 106.6319, x: 266, y: 272, temp: 31, feels: 35, hum: 75, wind: 13, uv: 8, press: 1011, cond: 'Cerah', sky: 'sunny', scene: 'city', landmark: 'Sungai Cisadane & Kawasan Tangerang', desc: 'Kota penyangga utama Jabodetabek dengan suhu siang hari yang hangat.', hourly: [26, 29, 31, 32, 29, 27], forecast7: [31, 32, 30, 31, 32, 29, 31] },
+      { id: 'jakarta', name: 'Jakarta', prov: 'DKI Jakarta', region: 'jawa', lat: -6.2088, lon: 106.8456, x: 276, y: 272, temp: 32, feels: 36, hum: 73, wind: 15, uv: 8, press: 1010, cond: 'Cerah Berawan', sky: 'sunny', scene: 'city', landmark: 'Monumen Nasional (Monas) & Teluk Jakarta', desc: 'Ibu kota Indonesia di pesisir utara Jawa dengan aktivitas perkotaan padat.', hourly: [27, 30, 32, 33, 30, 28], forecast7: [32, 32, 31, 32, 33, 30, 31] },
+      { id: 'bogor', name: 'Bogor', prov: 'Jawa Barat', region: 'jawa', lat: -6.5971, lon: 106.806, x: 276, y: 280, temp: 26, feels: 28, hum: 86, wind: 10, uv: 6, press: 1014, cond: 'Hujan Ringan', sky: 'rain', scene: 'mountain', landmark: 'Kebun Raya Bogor & Gunung Salak', desc: 'Kota di kaki Gunung Salak dengan udara sejuk dan kelembaban tinggi.', hourly: [22, 25, 27, 25, 23, 22], forecast7: [26, 27, 25, 26, 27, 25, 26] },
+      { id: 'bekasi', name: 'Bekasi', prov: 'Jawa Barat', region: 'jawa', lat: -6.2383, lon: 106.9756, x: 285, y: 274, temp: 32, feels: 36, hum: 72, wind: 14, uv: 8, press: 1010, cond: 'Cerah Terik', sky: 'sunny', scene: 'city', landmark: 'Kanal Bekasi & Kawasan Timur Jakarta', desc: 'Kota di timur Jakarta dengan sinar matahari tropis yang cukup terik.', hourly: [27, 30, 32, 33, 30, 28], forecast7: [32, 33, 31, 32, 33, 30, 32] },
+      { id: 'bandung', name: 'Bandung', prov: 'Jawa Barat', region: 'jawa', lat: -6.9175, lon: 107.6191, x: 294, y: 283, temp: 24, feels: 25, hum: 80, wind: 12, uv: 6, press: 1015, cond: 'Sejuk Berawan', sky: 'cloudy', scene: 'mountain', landmark: 'Gedung Sate & Pegunungan Parahyangan', desc: 'Kota dataran tinggi Jawa Barat dengan suhu sejuk yang menyegarkan.', hourly: [19, 22, 24, 25, 22, 20], forecast7: [24, 25, 23, 24, 25, 23, 24] },
+      { id: 'cirebon', name: 'Cirebon', prov: 'Jawa Barat', region: 'jawa', lat: -6.732, lon: 108.5523, x: 318, y: 277, temp: 31, feels: 34, hum: 74, wind: 18, uv: 8, press: 1011, cond: 'Cerah', sky: 'sunny', scene: 'coastal', landmark: 'Keraton Kasepuhan & Pelabuhan Cirebon', desc: 'Kota pesisir utara Jawa Barat dengan angin laut yang cukup kencang.', hourly: [26, 29, 31, 32, 29, 27], forecast7: [31, 32, 30, 31, 32, 29, 31] },
+      { id: 'semarang', name: 'Semarang', prov: 'Jawa Tengah', region: 'jawa', lat: -6.9667, lon: 110.4167, x: 356, y: 279, temp: 31, feels: 35, hum: 75, wind: 16, uv: 8, press: 1011, cond: 'Cerah Berawan', sky: 'sunny', scene: 'coastal', landmark: 'Lawang Sewu & Kota Lama Semarang', desc: 'Ibu kota Jawa Tengah dengan perpaduan kawasan pesisir dan perbukitan.', hourly: [26, 29, 31, 32, 29, 27], forecast7: [31, 32, 30, 31, 32, 29, 31] },
+      { id: 'solo', name: 'Surakarta (Solo)', prov: 'Jawa Tengah', region: 'jawa', lat: -7.5755, lon: 110.8243, x: 368, y: 289, temp: 30, feels: 33, hum: 76, wind: 11, uv: 7, press: 1012, cond: 'Cerah Berawan', sky: 'sunny', scene: 'city', landmark: 'Keraton Surakarta & Bengawan Solo', desc: 'Kota budaya di aliran Bengawan Solo dengan cuaca hangat bersahabat.', hourly: [25, 28, 30, 31, 28, 26], forecast7: [30, 31, 29, 30, 31, 29, 30] },
+      { id: 'yogyakarta', name: 'Yogyakarta', prov: 'DI Yogyakarta', region: 'jawa', lat: -7.7956, lon: 110.3695, x: 356, y: 294, temp: 29, feels: 32, hum: 77, wind: 14, uv: 7, press: 1012, cond: 'Cerah Berawan', sky: 'sunny', scene: 'mountain', landmark: 'Tugu Jogja & Panorama Gunung Merapi', desc: 'Kota budaya di antara lereng Gunung Merapi dan pantai selatan.', hourly: [24, 27, 29, 30, 27, 25], forecast7: [29, 30, 28, 29, 30, 28, 29] },
+      { id: 'kediri', name: 'Kediri', prov: 'Jawa Timur', region: 'jawa', lat: -7.848, lon: 112.0178, x: 394, y: 291, temp: 30, feels: 33, hum: 76, wind: 12, uv: 7, press: 1012, cond: 'Cerah Berawan', sky: 'sunny', scene: 'mountain', landmark: 'Simpang Lima Gumul & Gunung Kelud', desc: 'Kota di selatan Tuban dengan lanskap lembah Sungai Brantas.', hourly: [25, 28, 30, 31, 28, 25], forecast7: [30, 31, 29, 30, 31, 28, 30] },
+      { id: 'bojonegoro', name: 'Bojonegoro', prov: 'Jawa Timur', region: 'jawa', lat: -7.1502, lon: 111.8818, x: 392, y: 284, temp: 31, feels: 35, hum: 75, wind: 14, uv: 8, press: 1011, cond: 'Cerah Berawan', sky: 'sunny', scene: 'mountain', landmark: 'Bengawan Bojonegoro & Perbukitan Kapur', desc: 'Kabupaten berbatasan langsung dengan selatan Tuban di lembah Bengawan Solo.', hourly: [26, 29, 31, 32, 29, 27], forecast7: [31, 32, 30, 31, 32, 29, 31] },
+      { id: 'surabaya', name: 'Surabaya', prov: 'Jawa Timur', region: 'jawa', lat: -7.2575, lon: 112.7521, x: 412, y: 282, temp: 32, feels: 36, hum: 72, wind: 18, uv: 8, press: 1010, cond: 'Cerah Terik', sky: 'sunny', scene: 'city', landmark: 'Jembatan Suramadu & Tugu Pahlawan', desc: 'Kota metropolitan di timur Tuban dengan iklim pesisir Selat Madura.', hourly: [27, 30, 32, 34, 30, 28], forecast7: [32, 33, 31, 32, 33, 30, 32] },
+      { id: 'malang', name: 'Malang', prov: 'Jawa Timur', region: 'jawa', lat: -7.9666, lon: 112.6326, x: 412, y: 294, temp: 25, feels: 26, hum: 80, wind: 12, uv: 6, press: 1015, cond: 'Sejuk Berawan', sky: 'cloudy', scene: 'mountain', landmark: 'Alun-Alun Tugu & Pegunungan Malang', desc: 'Kota dataran tinggi Jawa Timur dengan hawa sejuk dan asri.', hourly: [20, 23, 25, 26, 22, 20], forecast7: [25, 26, 24, 25, 26, 23, 25] },
+      { id: 'banyuwangi', name: 'Banyuwangi', prov: 'Jawa Timur', region: 'jawa', lat: -8.2192, lon: 114.3691, x: 448, y: 296, temp: 29, feels: 32, hum: 78, wind: 19, uv: 8, press: 1011, cond: 'Cerah Berangin', sky: 'sunny', scene: 'coastal', landmark: 'Selat Bali & Pesisir Timur Jawa', desc: 'Ujung timur Pulau Jawa dengan angin Selat Bali yang menyegarkan.', hourly: [25, 27, 29, 30, 27, 25], forecast7: [29, 30, 28, 29, 30, 28, 29] },
+      { id: 'banda-aceh', name: 'Banda Aceh', prov: 'Aceh', region: 'sumatra', lat: 5.5483, lon: 95.3238, x: 52, y: 66, temp: 30, feels: 33, hum: 76, wind: 16, uv: 8, press: 1010, cond: 'Cerah Berawan', sky: 'sunny', scene: 'coastal', landmark: 'Masjid Raya Baiturrahman & Pesisir Aceh', desc: 'Ujung barat Indonesia dengan angin Selat Malaka dan cuaca cerah berawan.', hourly: [26, 28, 30, 31, 29, 27], forecast7: [30, 31, 29, 30, 31, 29, 30] },
+      { id: 'lhokseumawe', name: 'Lhokseumawe', prov: 'Aceh', region: 'sumatra', lat: 5.1801, lon: 97.1507, x: 74, y: 74, temp: 31, feels: 34, hum: 75, wind: 14, uv: 8, press: 1010, cond: 'Cerah', sky: 'sunny', scene: 'coastal', landmark: 'Pantai Ujong Blang & Pesisir Utara Aceh', desc: 'Kota pesisir timur Aceh dengan suhu hangat tropis.', hourly: [26, 29, 31, 32, 29, 27], forecast7: [31, 31, 30, 31, 32, 29, 31] },
+      { id: 'medan', name: 'Medan', prov: 'Sumatera Utara', region: 'sumatra', lat: 3.5952, lon: 98.6722, x: 96, y: 96, temp: 31, feels: 35, hum: 78, wind: 13, uv: 7, press: 1011, cond: 'Berawan', sky: 'cloudy', scene: 'city', landmark: 'Istana Maimun & Pusat Kota Medan', desc: 'Kota besar di Sumatra Utara dengan kelembaban cukup tinggi.', hourly: [26, 29, 31, 32, 28, 26], forecast7: [31, 31, 29, 30, 31, 29, 30] },
+      { id: 'pematangsiantar', name: 'Pematangsiantar', prov: 'Sumatera Utara', region: 'sumatra', lat: 2.9701, lon: 99.0682, x: 102, y: 110, temp: 26, feels: 27, hum: 81, wind: 11, uv: 6, press: 1013, cond: 'Sejuk Berawan', sky: 'cloudy', scene: 'mountain', landmark: 'Dataran Tinggi Dekat Danau Toba', desc: 'Berada di jalur menuju Danau Toba dengan udara sejuk.', hourly: [21, 24, 26, 27, 24, 22], forecast7: [26, 27, 25, 26, 27, 24, 26] },
+      { id: 'padang', name: 'Padang', prov: 'Sumatera Barat', region: 'sumatra', lat: -0.9471, lon: 100.4172, x: 124, y: 162, temp: 29, feels: 32, hum: 82, wind: 15, uv: 7, press: 1011, cond: 'Hujan Ringan', sky: 'rain', scene: 'coastal', landmark: 'Pantai Air Manis & Samudra Hindia', desc: 'Pesisir barat Sumatra berhadapan langsung dengan Samudra Hindia.', hourly: [25, 27, 29, 28, 26, 25], forecast7: [29, 29, 28, 29, 30, 28, 29] },
+      { id: 'bukittinggi', name: 'Bukittinggi', prov: 'Sumatera Barat', region: 'sumatra', lat: -0.3056, lon: 100.3692, x: 132, y: 150, temp: 23, feels: 23, hum: 84, wind: 12, uv: 6, press: 1015, cond: 'Sejuk Berawan', sky: 'cloudy', scene: 'mountain', landmark: 'Jam Gadang & Ngarai Sianok', desc: 'Kota pegunungan Sumatera Barat dengan udara sejuk dan asri.', hourly: [18, 21, 23, 24, 20, 18], forecast7: [23, 24, 22, 23, 24, 22, 23] },
+      { id: 'pekanbaru', name: 'Pekanbaru', prov: 'Riau', region: 'sumatra', lat: 0.5071, lon: 101.4478, x: 154, y: 146, temp: 32, feels: 36, hum: 74, wind: 12, uv: 8, press: 1010, cond: 'Cerah Terik', sky: 'sunny', scene: 'city', landmark: 'Jembatan Siak & Sungai Siak', desc: 'Kota di tepian Sungai Siak dengan suhu siang yang hangat.', hourly: [26, 29, 32, 33, 30, 27], forecast7: [32, 33, 31, 32, 33, 30, 32] },
+      { id: 'batam', name: 'Batam', prov: 'Kepulauan Riau', region: 'sumatra', lat: 1.0456, lon: 104.0305, x: 214, y: 144, temp: 30, feels: 34, hum: 79, wind: 19, uv: 8, press: 1010, cond: 'Cerah Berawan', sky: 'sunny', scene: 'coastal', landmark: 'Jembatan Barelang & Selat Singapura', desc: 'Kota kepulauan dengan hembusan angin laut yang konstan.', hourly: [26, 28, 30, 31, 29, 27], forecast7: [30, 31, 29, 30, 31, 29, 30] },
+      { id: 'tanjungpinang', name: 'Tanjungpinang', prov: 'Kepulauan Riau', region: 'sumatra', lat: 0.9168, lon: 104.4433, x: 226, y: 149, temp: 30, feels: 33, hum: 80, wind: 18, uv: 8, press: 1010, cond: 'Berawan', sky: 'cloudy', scene: 'coastal', landmark: 'Pulau Penyengat & Tepi Laut Bintan', desc: 'Ibu kota Kepulauan Riau dengan nuansa pesisir maritim.', hourly: [26, 28, 30, 30, 28, 27], forecast7: [30, 30, 29, 30, 31, 29, 30] },
+      { id: 'jambi', name: 'Jambi', prov: 'Jambi', region: 'sumatra', lat: -1.6101, lon: 103.6131, x: 182, y: 178, temp: 31, feels: 35, hum: 78, wind: 11, uv: 7, press: 1011, cond: 'Berawan', sky: 'cloudy', scene: 'city', landmark: 'Jembatan Gentala Arasy & Sungai Batanghari', desc: 'Kota di aliran Sungai Batanghari dengan iklim tropis lembab.', hourly: [25, 28, 31, 32, 29, 26], forecast7: [31, 31, 30, 31, 32, 29, 31] },
+      { id: 'palembang', name: 'Palembang', prov: 'Sumatera Selatan', region: 'sumatra', lat: -2.9761, lon: 104.7754, x: 212, y: 204, temp: 31, feels: 35, hum: 77, wind: 13, uv: 8, press: 1011, cond: 'Cerah Berawan', sky: 'sunny', scene: 'city', landmark: 'Jembatan Ampera & Sungai Musi', desc: 'Kota di tepian Sungai Musi dengan suhu hangat tropis.', hourly: [26, 29, 31, 32, 29, 27], forecast7: [31, 32, 30, 31, 32, 29, 31] },
+      { id: 'bengkulu', name: 'Bengkulu', prov: 'Bengkulu', region: 'sumatra', lat: -3.7928, lon: 102.2608, x: 168, y: 206, temp: 29, feels: 32, hum: 83, wind: 16, uv: 7, press: 1011, cond: 'Hujan Ringan', sky: 'rain', scene: 'coastal', landmark: 'Pantai Panjang & Pesisir Bengkulu', desc: 'Pesisir barat Sumatra dengan udara laut dan hujan tropis ringan.', hourly: [25, 27, 29, 28, 26, 25], forecast7: [29, 29, 28, 29, 30, 28, 29] },
+      { id: 'bandar-lampung', name: 'Bandar Lampung', prov: 'Lampung', region: 'sumatra', lat: -5.3971, lon: 105.2668, x: 226, y: 236, temp: 30, feels: 33, hum: 76, wind: 15, uv: 8, press: 1011, cond: 'Cerah Berawan', sky: 'sunny', scene: 'coastal', landmark: 'Teluk Lampung & Menara Siger', desc: 'Gerbang selatan Pulau Sumatra dengan panorama Teluk Lampung.', hourly: [25, 28, 30, 31, 28, 26], forecast7: [30, 31, 29, 30, 31, 29, 30] },
+      { id: 'pangkalpinang', name: 'Pangkalpinang', prov: 'Kep. Bangka Belitung', region: 'sumatra', lat: -2.1316, lon: 106.1069, x: 256, y: 212, temp: 30, feels: 33, hum: 78, wind: 17, uv: 8, press: 1011, cond: 'Cerah', sky: 'sunny', scene: 'coastal', landmark: 'Pantai Pasir Padi & Pulau Bangka', desc: 'Kota pesisir Pulau Bangka dengan langit cerah dan angin laut.', hourly: [26, 28, 30, 31, 28, 26], forecast7: [30, 31, 29, 30, 31, 29, 30] },
+      { id: 'denpasar', name: 'Denpasar', prov: 'Bali', region: 'balinusra', lat: -8.6705, lon: 115.2126, x: 474, y: 298, temp: 30, feels: 33, hum: 76, wind: 18, uv: 9, press: 1011, cond: 'Cerah', sky: 'sunny', scene: 'coastal', landmark: 'Pantai Sanur & Pulau Bali', desc: 'Ibu kota Bali dengan sinar matahari tropis dan angin pantai.', hourly: [26, 28, 30, 31, 28, 26], forecast7: [30, 31, 29, 30, 31, 29, 30] },
+      { id: 'mataram', name: 'Mataram', prov: 'Nusa Tenggara Barat', region: 'balinusra', lat: -8.5833, lon: 116.1167, x: 499, y: 300, temp: 30, feels: 33, hum: 75, wind: 16, uv: 8, press: 1011, cond: 'Cerah Berawan', sky: 'sunny', scene: 'mountain', landmark: 'Pantai Senggigi & Gunung Rinjani', desc: 'Kota di Pulau Lombok dengan latar pegunungan yang indah.', hourly: [25, 28, 30, 31, 28, 25], forecast7: [30, 31, 29, 30, 31, 29, 30] },
+      { id: 'bima', name: 'Bima', prov: 'Nusa Tenggara Barat', region: 'balinusra', lat: -8.46, lon: 118.7267, x: 546, y: 302, temp: 31, feels: 34, hum: 71, wind: 17, uv: 9, press: 1011, cond: 'Cerah', sky: 'sunny', scene: 'coastal', landmark: 'Teluk Bima & Pulau Sumbawa', desc: 'Kota pesisir di timur Sumbawa dengan langit cerah.', hourly: [26, 29, 31, 32, 29, 26], forecast7: [31, 32, 30, 31, 32, 30, 31] },
+      { id: 'labuan-bajo', name: 'Labuan Bajo', prov: 'Nusa Tenggara Timur', region: 'balinusra', lat: -8.4964, lon: 119.8877, x: 572, y: 301, temp: 30, feels: 33, hum: 73, wind: 19, uv: 9, press: 1011, cond: 'Cerah Berangin', sky: 'sunny', scene: 'coastal', landmark: 'Bukit Sylvia & Perairan Flores', desc: 'Destinasi bahari di barat Flores dengan langit biru cerah.', hourly: [26, 28, 30, 31, 28, 26], forecast7: [30, 31, 29, 30, 31, 29, 30] },
+      { id: 'kupang', name: 'Kupang', prov: 'Nusa Tenggara Timur', region: 'balinusra', lat: -10.1772, lon: 123.607, x: 618, y: 330, temp: 32, feels: 34, hum: 66, wind: 21, uv: 9, press: 1011, cond: 'Cerah Terik', sky: 'sunny', scene: 'coastal', landmark: 'Pantai Lasiana & Teluk Kupang', desc: 'Kota di Pulau Timor dengan cuaca cerah dan angin pesisir.', hourly: [26, 29, 32, 33, 29, 26], forecast7: [32, 33, 31, 32, 33, 31, 32] },
+      { id: 'pontianak', name: 'Pontianak', prov: 'Kalimantan Barat', region: 'kalimantan', lat: -0.0263, lon: 109.3425, x: 334, y: 174, temp: 31, feels: 35, hum: 80, wind: 12, uv: 8, press: 1010, cond: 'Berawan', sky: 'cloudy', scene: 'city', landmark: 'Tugu Khatulistiwa & Sungai Kapuas', desc: 'Kota di garis khatulistiwa yang dialiri Sungai Kapuas.', hourly: [25, 28, 31, 32, 28, 26], forecast7: [31, 32, 30, 31, 32, 29, 31] },
+      { id: 'palangkaraya', name: 'Palangka Raya', prov: 'Kalimantan Tengah', region: 'kalimantan', lat: -2.2161, lon: 113.9108, x: 404, y: 196, temp: 31, feels: 35, hum: 81, wind: 11, uv: 7, press: 1011, cond: 'Hujan Ringan', sky: 'rain', scene: 'city', landmark: 'Jembatan Kahayan & Sungai Kahayan', desc: 'Kota di Kalimantan Tengah dengan udara tropis lembab.', hourly: [25, 28, 31, 30, 27, 25], forecast7: [31, 30, 29, 30, 31, 29, 30] },
+      { id: 'banjarmasin', name: 'Banjarmasin', prov: 'Kalimantan Selatan', region: 'kalimantan', lat: -3.3186, lon: 114.5944, x: 426, y: 218, temp: 31, feels: 35, hum: 79, wind: 13, uv: 8, press: 1011, cond: 'Cerah Berawan', sky: 'sunny', scene: 'coastal', landmark: 'Sungai Barito & Kawasan Perairan Banjarmasin', desc: 'Kota di selatan Kalimantan dengan aktivitas sungai yang khas.', hourly: [25, 29, 31, 32, 28, 26], forecast7: [31, 32, 30, 31, 32, 30, 31] },
+      { id: 'balikpapan', name: 'Balikpapan', prov: 'Kalimantan Timur', region: 'kalimantan', lat: -1.2379, lon: 116.8529, x: 468, y: 184, temp: 30, feels: 34, hum: 78, wind: 16, uv: 8, press: 1011, cond: 'Cerah Berawan', sky: 'sunny', scene: 'coastal', landmark: 'Pantai Kemala & Teluk Balikpapan', desc: 'Kota pesisir di tepi Selat Makassar dengan angin laut.', hourly: [25, 28, 30, 31, 28, 26], forecast7: [30, 31, 29, 30, 31, 29, 30] },
+      { id: 'samarinda', name: 'Samarinda', prov: 'Kalimantan Timur', region: 'kalimantan', lat: -0.5022, lon: 117.1537, x: 476, y: 168, temp: 31, feels: 35, hum: 80, wind: 12, uv: 7, press: 1011, cond: 'Berawan', sky: 'cloudy', scene: 'city', landmark: 'Masjid Islamic Center & Sungai Mahakam', desc: 'Kota di tepian Sungai Mahakam dengan cuaca tropis.', hourly: [25, 28, 31, 32, 28, 26], forecast7: [31, 32, 30, 31, 32, 29, 31] },
+      { id: 'tanjung-selor', name: 'Tanjung Selor', prov: 'Kalimantan Utara', region: 'kalimantan', lat: 2.8375, lon: 117.3653, x: 478, y: 132, temp: 30, feels: 34, hum: 82, wind: 12, uv: 7, press: 1011, cond: 'Hujan Ringan', sky: 'rain', scene: 'mountain', landmark: 'Sungai Kayan & Alam Kalimantan Utara', desc: 'Ibu kota Kalimantan Utara di tepian Sungai Kayan.', hourly: [24, 27, 30, 29, 26, 25], forecast7: [30, 30, 29, 30, 31, 29, 30] },
+      { id: 'tarakan', name: 'Tarakan', prov: 'Kalimantan Utara', region: 'kalimantan', lat: 3.3004, lon: 117.6337, x: 484, y: 118, temp: 30, feels: 34, hum: 81, wind: 15, uv: 8, press: 1011, cond: 'Berawan', sky: 'cloudy', scene: 'coastal', landmark: 'Pantai Amal & Pulau Tarakan', desc: 'Kota pulau di utara Kalimantan yang menghadap Laut Sulawesi.', hourly: [25, 28, 30, 31, 28, 26], forecast7: [30, 31, 29, 30, 31, 29, 30] },
+      { id: 'manado', name: 'Manado', prov: 'Sulawesi Utara', region: 'sulawesi', lat: 1.4748, lon: 124.8421, x: 612, y: 148, temp: 30, feels: 33, hum: 79, wind: 15, uv: 8, press: 1011, cond: 'Cerah Berawan', sky: 'sunny', scene: 'coastal', landmark: 'Teluk Manado & Perairan Bunaken', desc: 'Pesisir utara Sulawesi dengan panorama laut yang jernih.', hourly: [25, 28, 30, 31, 28, 26], forecast7: [30, 31, 29, 30, 31, 29, 30] },
+      { id: 'gorontalo', name: 'Gorontalo', prov: 'Gorontalo', region: 'sulawesi', lat: 0.5435, lon: 123.0568, x: 584, y: 156, temp: 31, feels: 34, hum: 76, wind: 14, uv: 8, press: 1011, cond: 'Cerah', sky: 'sunny', scene: 'coastal', landmark: 'Benteng Otanaha & Teluk Tomini', desc: 'Kota di tepi Teluk Tomini dengan cuaca cerah tropis.', hourly: [25, 28, 31, 32, 28, 26], forecast7: [31, 32, 30, 31, 32, 30, 31] },
+      { id: 'palu', name: 'Palu', prov: 'Sulawesi Tengah', region: 'sulawesi', lat: -0.8917, lon: 119.8707, x: 544, y: 178, temp: 32, feels: 35, hum: 70, wind: 17, uv: 8, press: 1010, cond: 'Cerah Berangin', sky: 'sunny', scene: 'mountain', landmark: 'Teluk Palu & Pegunungan Sekitar', desc: 'Kota di lembah Teluk Palu dengan angin lembah yang khas.', hourly: [26, 29, 32, 33, 29, 27], forecast7: [32, 33, 31, 32, 33, 30, 32] },
+      { id: 'mamuju', name: 'Mamuju', prov: 'Sulawesi Barat', region: 'sulawesi', lat: -2.6748, lon: 118.8885, x: 534, y: 202, temp: 30, feels: 33, hum: 80, wind: 14, uv: 7, press: 1011, cond: 'Berawan', sky: 'cloudy', scene: 'coastal', landmark: 'Pantai Manakarra & Selat Makassar', desc: 'Kota pesisir Selat Makassar dengan suasana tenang.', hourly: [25, 28, 30, 31, 28, 26], forecast7: [30, 31, 29, 30, 31, 29, 30] },
+      { id: 'makassar', name: 'Makassar', prov: 'Sulawesi Selatan', region: 'sulawesi', lat: -5.1477, lon: 119.4327, x: 542, y: 234, temp: 31, feels: 34, hum: 75, wind: 18, uv: 8, press: 1011, cond: 'Cerah Berawan', sky: 'sunny', scene: 'coastal', landmark: 'Pantai Losari & Pesisir Makassar', desc: 'Kota pesisir di selatan Sulawesi dengan angin laut segar.', hourly: [26, 29, 31, 32, 29, 27], forecast7: [31, 32, 30, 31, 32, 29, 31] },
+      { id: 'kendari', name: 'Kendari', prov: 'Sulawesi Tenggara', region: 'sulawesi', lat: -3.9985, lon: 122.513, x: 592, y: 224, temp: 30, feels: 33, hum: 78, wind: 15, uv: 8, press: 1011, cond: 'Cerah Berawan', sky: 'sunny', scene: 'coastal', landmark: 'Jembatan Teluk Kendari', desc: 'Kota teluk di tenggara Sulawesi dengan cuaca hangat.', hourly: [25, 28, 30, 31, 28, 26], forecast7: [30, 31, 29, 30, 31, 29, 30] },
+      { id: 'ternate', name: 'Ternate', prov: 'Maluku Utara', region: 'malukupapua', lat: 0.7899, lon: 127.3783, x: 666, y: 152, temp: 30, feels: 33, hum: 80, wind: 16, uv: 8, press: 1011, cond: 'Cerah Berawan', sky: 'sunny', scene: 'mountain', landmark: 'Gunung Gamalama & Pulau Ternate', desc: 'Kota pulau vulkanik di Maluku Utara dengan panorama gunung.', hourly: [25, 28, 30, 31, 28, 26], forecast7: [30, 31, 29, 30, 31, 29, 30] },
+      { id: 'ambon', name: 'Ambon', prov: 'Maluku', region: 'malukupapua', lat: -3.6954, lon: 128.1814, x: 706, y: 214, temp: 29, feels: 32, hum: 82, wind: 16, uv: 7, press: 1011, cond: 'Hujan Ringan', sky: 'rain', scene: 'coastal', landmark: 'Jembatan Merah Putih & Teluk Ambon', desc: 'Kota di tepi Teluk Ambon dengan udara maritim yang sejuk.', hourly: [25, 27, 29, 29, 27, 25], forecast7: [29, 29, 28, 29, 30, 28, 29] },
+      { id: 'sorong', name: 'Sorong', prov: 'Papua Barat Daya', region: 'malukupapua', lat: -0.8762, lon: 131.2558, x: 774, y: 184, temp: 30, feels: 34, hum: 81, wind: 14, uv: 8, press: 1011, cond: 'Berawan', sky: 'cloudy', scene: 'coastal', landmark: 'Pesisir Sorong & Gerbang Raja Ampat', desc: 'Kota pesisir di barat daya Papua dengan iklim tropis.', hourly: [25, 28, 30, 31, 28, 26], forecast7: [30, 31, 29, 30, 31, 29, 30] },
+      { id: 'manokwari', name: 'Manokwari', prov: 'Papua Barat', region: 'malukupapua', lat: -0.8615, lon: 134.062, x: 818, y: 186, temp: 29, feels: 33, hum: 83, wind: 13, uv: 7, press: 1011, cond: 'Hujan Ringan', sky: 'rain', scene: 'coastal', landmark: 'Teluk Doreri & Pegunungan Arfak', desc: 'Kota teluk di Papua Barat dengan latar pegunungan hijau.', hourly: [25, 27, 29, 30, 27, 25], forecast7: [29, 29, 28, 29, 30, 28, 29] },
+      { id: 'timika', name: 'Timika', prov: 'Papua Tengah', region: 'malukupapua', lat: -4.5467, lon: 136.8837, x: 882, y: 246, temp: 28, feels: 31, hum: 86, wind: 11, uv: 6, press: 1012, cond: 'Hujan Ringan', sky: 'rain', scene: 'mountain', landmark: 'Lembah Mimika & Pegunungan Sudirman', desc: 'Wilayah di selatan pegunungan Papua dengan curah hujan alami.', hourly: [24, 26, 28, 28, 25, 24], forecast7: [28, 28, 27, 28, 29, 27, 28] },
+      { id: 'jayapura', name: 'Jayapura', prov: 'Papua', region: 'malukupapua', lat: -2.5337, lon: 140.7181, x: 938, y: 218, temp: 30, feels: 34, hum: 80, wind: 15, uv: 8, press: 1011, cond: 'Cerah Berawan', sky: 'sunny', scene: 'coastal', landmark: 'Jembatan Youtefa & Teluk Humboldt', desc: 'Kota di pesisir utara Papua dengan panorama teluk dan perbukitan.', hourly: [25, 28, 30, 31, 28, 26], forecast7: [30, 31, 29, 30, 31, 29, 30] },
+      { id: 'merauke', name: 'Merauke', prov: 'Papua Selatan', region: 'malukupapua', lat: -8.4932, lon: 140.4018, x: 944, y: 282, temp: 30, feels: 33, hum: 77, wind: 18, uv: 8, press: 1011, cond: 'Cerah Berangin', sky: 'sunny', scene: 'coastal', landmark: 'Pantai Lampu Satu & Pesisir Selatan Papua', desc: 'Kota di tenggara Indonesia dengan angin laut dan langit cerah.', hourly: [25, 28, 30, 31, 28, 25], forecast7: [30, 31, 29, 30, 31, 29, 30] }
+    ];
+    /* 2. STATE APLIKASI & KUNCI PENYIMPANAN OFFLINE (LOCALSTORAGE) */
+    const PREFS_KEY = 'nusasuhu_afif_prefs_v2'; const CACHE_KEY = 'nusasuhu_afif_weather_cache_v2'; let state = {
+      selectedCityId: 'tuban', unit: 'C', theme: 'light', userName: 'muhammad afif fakhrullah', defaultCityId: 'tuban',
+      autoSync: true, animSpeed: '1', regionFilter: 'all', zoom: 1, panX: 0, panY: 0 }; let dynamicCities = {};
+    let weatherCache = {}; function loadPrefsAndCache() { try { const rawPrefs = localStorage.getItem(PREFS_KEY);
+        if (rawPrefs) { const parsed = JSON.parse(rawPrefs); state = { ...state, ...parsed };
+          state.selectedCityId = state.defaultCityId || 'tuban'; } } catch (e) {} try {
+        const rawCache = localStorage.getItem(CACHE_KEY); if (rawCache) { const parsedCache = JSON.parse(rawCache);
+          weatherCache = parsedCache.entries || {}; dynamicCities = parsedCache.dynamicCities || {}; } } catch (e) {} }
+    function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify({ unit: state.unit, theme: state.theme,
+          userName: state.userName, defaultCityId: state.defaultCityId, autoSync: state.autoSync, animSpeed: state.animSpeed }));
+      } catch (e) {} } function saveWeatherCache() { try { localStorage.setItem(CACHE_KEY, JSON.stringify({
+          entries: weatherCache, dynamicCities: dynamicCities })); } catch (e) {} } function getAllCities() {
+      return [...INDONESIA_CITIES, ...Object.values(dynamicCities)]; } function getCityById(id) {
+      return getAllCities().find(c => c.id === id) || INDONESIA_CITIES[0]; }
+    /* 3. KONVERSI SATUAN & PEMETAAN WMO WEATHER CODE OPEN-METEO */
+    function formatTemp(c, withUnit = true) { const val = state.unit === 'C' ? Math.round(c) : Math.round((c * 9) / 5 + 32);
+      return withUnit ? `${val}°${state.unit}` : `${val}°`; } function mapWmoCode(code) {
+      if (code === 0) return { cond: 'Cerah', sky: 'sunny' };
+      if (code === 1 || code === 2) return { cond: 'Cerah Berawan', sky: 'sunny' };
+      if (code === 3) return { cond: 'Berawan', sky: 'cloudy' };
+      if (code === 45 || code === 48) return { cond: 'Berkabut', sky: 'cloudy' };
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { cond: 'Hujan Ringan', sky: 'rain' };
+      if (code >= 95) return { cond: 'Hujan Petir', sky: 'rain' }; return { cond: 'Berawan', sky: 'cloudy' }; }
+    /* 4. SINKRONISASI OPEN-METEO REAL-TIME + CACHE + CADANGAN LOKAL */
+    function buildFallbackEntry(city, source = 'offline') { return { temp: city.temp, feels: city.feels, hum: city.hum,
+        wind: city.wind, uv: city.uv, press: city.press, cond: city.cond, sky: city.sky,
+        hourly: city.hourly || [25, 28, 30, 31, 28, 26],
+        forecast7: city.forecast7 || [city.temp, city.temp + 1, city.temp - 1, city.temp, city.temp + 1, city.temp - 1, city.temp],
+        source: source, syncedAt: weatherCache[city.id]?.syncedAt || null }; } function getActiveWeather(city) {
+      if (weatherCache[city.id]) { return weatherCache[city.id]; }
+      return buildFallbackEntry(city, navigator.onLine ? 'offline' : 'offline'); } function updateStatusBadges(entry) {
+      const sideBadge = document.getElementById('sidebar-data-badge');
+      const sideText = document.getElementById('sidebar-data-text');
+      const headChip = document.getElementById('header-status-chip');
+      const headText = document.getElementById('header-status-text');
+      const detailTag = document.getElementById('detail-source-tag');
+      const syncInfo = document.getElementById('last-sync-info'); let cls = 'offline'; let label = '⚡ Cadangan Lokal';
+      if (entry.source === 'live') { cls = 'live'; label = '🌐 Real-Time Open-Meteo'; } else if (entry.source === 'cache') {
+        cls = 'cache'; label = '💾 Cache Offline'; } else { cls = 'offline'; label = '⚡ Cadangan Lokal'; }
+      sideBadge.className = `status-pill ${cls}`; sideText.textContent = label; headChip.className = `status-pill ${cls}`;
+      headText.textContent = label; detailTag.className = `source-tag ${cls}`; detailTag.textContent = label;
+      if (entry.syncedAt) { const d = new Date(entry.syncedAt);
+        syncInfo.textContent = `Sinkron: ${d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`; } else {
+        syncInfo.textContent = navigator.onLine ? 'Mode online • siap sinkron' : 'Mode offline • data lokal aktif'; } }
+    async function fetchOpenMeteoForCity(city, showFeedback = false) { if (!navigator.onLine) {
+        const existing = weatherCache[city.id]; const fallback = existing ? { ...existing, source: 'cache' }
+          : buildFallbackEntry(city, 'offline'); if (showFeedback) {
+          showToast('Tidak ada koneksi internet — menampilkan data cache/lokal'); } return fallback; } try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,surface_pressure,wind_speed_10m&hourly=temperature_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,uv_index_max&timezone=auto&forecast_days=7`;
+        const resp = await fetch(url); if (!resp.ok) throw new Error('Respon API tidak valid'); const data = await resp.json();
+        const cur = data.current || {}; const daily = data.daily || {};
+        const hourlyTempsAll = data.hourly?.temperature_2m || []; const wmo = mapWmoCode(cur.weather_code);
+        const pickedHourly = [6, 9, 12, 15, 18, 21].map(h => { const v = hourlyTempsAll[h];
+          return typeof v === 'number' ? Math.round(v) : city.temp; }); const maxArr = daily.temperature_2m_max || [];
+        const forecast7 = Array.from({ length: 7 }, (_, i) => {
+          return typeof maxArr[i] === 'number' ? Math.round(maxArr[i]) : city.temp; });
+        const uvVal = Array.isArray(daily.uv_index_max) && typeof daily.uv_index_max[0] === 'number'
+          ? Math.round(daily.uv_index_max[0]) : city.uv; const entry = {
+          temp: typeof cur.temperature_2m === 'number' ? Math.round(cur.temperature_2m) : city.temp,
+          feels: typeof cur.apparent_temperature === 'number' ? Math.round(cur.apparent_temperature) : city.feels,
+          hum: typeof cur.relative_humidity_2m === 'number' ? Math.round(cur.relative_humidity_2m) : city.hum,
+          wind: typeof cur.wind_speed_10m === 'number' ? Math.round(cur.wind_speed_10m) : city.wind, uv: uvVal,
+          press: typeof cur.surface_pressure === 'number' ? Math.round(cur.surface_pressure) : city.press, cond: wmo.cond,
+          sky: wmo.sky, hourly: pickedHourly, forecast7: forecast7, source: 'live', syncedAt: new Date().toISOString() };
+        weatherCache[city.id] = entry; saveWeatherCache(); if (showFeedback) {
+          showToast(`Suhu ${city.name} tersinkronisasi real-time!`); } return entry; } catch (err) {
+        const cached = weatherCache[city.id]; const fallback = cached ? { ...cached, source: 'cache' }
+          : buildFallbackEntry(city, 'offline'); if (showFeedback) {
+          showToast('Gagal sinkron ke server — memakai cache/cadangan lokal'); } return fallback; } }
+    async function syncCurrentCity(showFeedback = false) { const city = getCityById(state.selectedCityId);
+      const entry = await fetchOpenMeteoForCity(city, showFeedback); if (state.selectedCityId === city.id) {
+        applyCityToUI(city, entry); } }
+    /* 5. ILUSTRASI PEMANDANGAN & CUACA SVG ANIMATIF BERWARNA */
+    function generateScenerySVG(city, weatherEntry, compact = false) {
+      const uid = `${city.id}-${compact ? 'sm' : 'lg'}-${Math.floor(Math.random() * 10000)}`;
+      const skyType = weatherEntry.sky || city.sky || 'sunny'; let skyTop = '#38bdf8', skyMid = '#bae6fd', skyBot = '#fef08a';
+      if (skyType === 'rain') { skyTop = '#334155'; skyMid = '#64748b'; skyBot = '#94a3b8'; } else if (skyType === 'cloudy') {
+        skyTop = '#60a5fa'; skyMid = '#cbd5e1'; skyBot = '#f1f5f9'; } let weatherLayer = ''; if (skyType === 'sunny') {
+        weatherLayer = ` <g class="anim-sun" style="transform-origin: 330px 58px;">
+            <circle cx="330" cy="58" r="34" fill="rgba(253, 224, 71, 0.30)"/> <circle cx="330" cy="58" r="22" fill="#facc15"/> </g>
+          <g class="anim-cloud">
+            <path d="M235 76h56a14 14 0 0 0 1-27.9A20 20 0 0 0 252 52a13 13 0 0 0-17 24z" fill="rgba(255,255,255,0.9)"/> </g> `;
+      } else if (skyType === 'cloudy') { weatherLayer = ` <circle cx="325" cy="56" r="20" fill="#fde047"/>
+          <g class="anim-cloud"> <path d="M225 82h72a17 17 0 0 0 1-33.9A24 24 0 0 0 248 52a15 15 0 0 0-23 30z" fill="#ffffff"/>
+            <path d="M285 90h56a13 13 0 0 0 1-25.9A18 18 0 0 0 302 68a12 12 0 0 0-17 22z" fill="#e2e8f0"/> </g> `; } else {
+        weatherLayer = ` <g class="anim-cloud">
+            <path d="M230 76h84a18 18 0 0 0 1-35.9A26 26 0 0 0 256 44a16 16 0 0 0-26 32z" fill="#cbd5e1"/> </g>
+          <g stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round">
+            <line class="anim-rain" x1="250" y1="84" x2="244" y2="102"/>
+            <line class="anim-rain" style="animation-delay:0.3s" x1="272" y1="84" x2="266" y2="102"/>
+            <line class="anim-rain" style="animation-delay:0.6s" x1="294" y1="84" x2="288" y2="102"/> </g> `; }
+      let landscapeLayer = ''; if (city.scene === 'coastal') { landscapeLayer = `
+          <path d="M0,165 Q95,125 210,160 T420,152 L420,240 L0,240 Z" fill="#0d9488" opacity="0.65"/>
+          <rect x="0" y="162" width="420" height="78" fill="#0284c7"/>
+          <path d="M0,175 Q60,170 120,175 T240,175 T360,175 T420,175" fill="none" stroke="#7dd3fc" stroke-width="2" opacity="0.7"/>
+          <path d="M20,192 Q90,187 160,192 T300,192 T420,192" fill="none" stroke="#bae6fd" stroke-width="1.8" opacity="0.55"/>
+          <path d="M295,162 L312,136 L315,162 Z" fill="#ffffff"/> <path d="M286,162 L322,162 L316,168 L292,168 Z" fill="#f97316"/>
+          <path d="M36,238 Q42,185 32,148" fill="none" stroke="#451a03" stroke-width="4.5"/>
+          <path d="M32,148 Q12,142 6,156 M32,148 Q20,132 36,126 M32,148 Q50,136 56,150 M32,148 Q46,154 44,168" fill="none" stroke="#15803d" stroke-width="3.5" stroke-linecap="round"/>
+        `; } else if (city.scene === 'mountain') { landscapeLayer = ` <path d="M-10,240 L95,112 L205,240 Z" fill="#15803d"/>
+          <path d="M135,240 L255,95 L385,240 Z" fill="#166534"/>
+          <path d="M255,95 L230,126 L246,122 L256,132 L268,120 L282,127 Z" fill="#f8fafc" opacity="0.85"/>
+          <path d="M0,185 Q110,162 220,188 T420,176 L420,240 L0,240 Z" fill="#22c55e"/>
+          <path d="M0,205 Q140,190 280,210 T420,202 L420,240 L0,240 Z" fill="#15803d"/> `; } else { landscapeLayer = `
+          <path d="M0,182 Q120,168 240,182 T420,178 L420,240 L0,240 Z" fill="#334155"/>
+          <rect x="28" y="132" width="32" height="108" rx="3" fill="#1e293b"/>
+          <rect x="68" y="114" width="38" height="126" rx="3" fill="#0f172a"/>
+          <rect x="116" y="142" width="28" height="98" rx="3" fill="#1e293b"/>
+          <rect x="166" y="96" width="8" height="144" fill="#f8fafc"/> <polygon points="170,82 164,96 176,96" fill="#facc15"/>
+          <rect x="192" y="124" width="42" height="116" rx="3" fill="#0f172a"/>
+          <rect x="244" y="138" width="34" height="102" rx="3" fill="#1e293b"/> <g fill="#fde047" opacity="0.75">
+            <rect x="76" y="124" width="5" height="5"/><rect x="88" y="124" width="5" height="5"/>
+            <rect x="76" y="138" width="5" height="5"/><rect x="88" y="138" width="5" height="5"/>
+            <rect x="202" y="136" width="5" height="5"/><rect x="216" y="136" width="5" height="5"/>
+            <rect x="202" y="150" width="5" height="5"/><rect x="216" y="150" width="5" height="5"/> </g> `; } return `
+        <svg viewBox="0 0 420 240" preserveAspectRatio="xMidYMid slice"> <defs>
+            <linearGradient id="sky-${uid}" x1="0%" y1="0%" x2="0%" y2="100%"> <stop offset="0%" stop-color="${skyTop}"/>
+              <stop offset="62%" stop-color="${skyMid}"/> <stop offset="100%" stop-color="${skyBot}"/> </linearGradient> </defs>
+          <rect width="420" height="240" fill="url(#sky-${uid})"/> ${weatherLayer} ${landscapeLayer} </svg> `; }
+    /* 6. PETA INTERAKTIF INDONESIA (PIN, PULAU, ZOOM, PAN, TOUCH) */
+    function renderMapPins() { const pinsLayer = document.getElementById('city-pins-layer'); pinsLayer.innerHTML = '';
+      INDONESIA_CITIES.forEach(city => { const isSelected = city.id === state.selectedCityId;
+        const isTuban = city.id === 'tuban';
+        if (state.regionFilter !== 'all' && city.region !== state.regionFilter && !isSelected) { return; }
+        const activeW = getActiveWeather(city); const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'city-pin-group'); g.setAttribute('transform', `translate(${city.x}, ${city.y})`);
+        g.onclick = (e) => { e.stopPropagation(); selectCity(city.id, true); }; if (isSelected) { g.innerHTML = `
+            <circle class="pin-pulse" cx="0" cy="0" r="9" />
+            <circle class="pin-dot" cx="0" cy="0" r="7" fill="#f97316" stroke="#ffffff" stroke-width="2.5" />
+            <g transform="translate(0, -14)">
+              <rect x="-48" y="-22" width="96" height="20" rx="10" fill="#0f172a" stroke="#f97316" stroke-width="1.5" />
+              <text x="0" y="-9" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="800">
+                ${city.name} • ${formatTemp(activeW.temp, false)} </text> </g> `; } else {
+          const showLabel = isTuban || state.regionFilter !== 'all' || state.zoom >= 1.45; g.innerHTML = `
+            <circle class="pin-dot" cx="0" cy="0" r="${isTuban ? 5.5 : 4.2}" fill="${isTuban ? '#facc15' : '#ffffff'}" stroke="#0f172a" stroke-width="1.6" />
+            ${showLabel ? `
+              <text x="0" y="-8" text-anchor="middle" fill="#0f172a" stroke="rgba(255,255,255,0.88)" stroke-width="2.5" paint-order="stroke" font-size="9.5" font-weight="800">
+                ${city.name} </text> ` : ''} `; } pinsLayer.appendChild(g); }); } function updateMapTransform() {
+      const group = document.getElementById('map-transform-group');
+      group.setAttribute('transform', `translate(${state.panX}, ${state.panY}) scale(${state.zoom})`); }
+    function zoomMap(delta) { state.zoom = Math.min(2.8, Math.max(1, +(state.zoom + delta).toFixed(2)));
+      if (state.zoom === 1) { state.panX = 0; state.panY = 0; } updateMapTransform(); renderMapPins(); }
+    function focusRegion(region) { state.regionFilter = region; document.querySelectorAll('.region-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.region === region); }); const presets = { all: { zoom: 1, panX: 0, panY: 0 },
+        sumatra: { zoom: 1.75, panX: 30, panY: -20 }, jawa: { zoom: 2.25, panX: -280, panY: -395 },
+        balinusra: { zoom: 2.1, panX: -620, panY: -415 }, kalimantan: { zoom: 1.85, panX: -340, panY: -95 },
+        sulawesi: { zoom: 1.9, panX: -590, panY: -145 }, malukupapua: { zoom: 1.65, panX: -560, panY: -135 } };
+      const target = presets[region] || presets.all; state.zoom = target.zoom; state.panX = target.panX;
+      state.panY = target.panY; updateMapTransform(); renderMapPins(); } function handleIslandClick(region, event) {
+      const svg = document.getElementById('indonesia-map-svg'); const pt = svg.createSVGPoint(); pt.x = event.clientX;
+      pt.y = event.clientY; const ctm = document.getElementById('map-transform-group').getScreenCTM(); if (!ctm) return;
+      const localPt = pt.matrixTransform(ctm.inverse()); const candidates = INDONESIA_CITIES.filter(c => c.region === region);
+      if (candidates.length === 0) return; let nearest = candidates[0]; let bestDist = Infinity; candidates.forEach(c => {
+        const d = Math.hypot(c.x - localPt.x, c.y - localPt.y); if (d < bestDist) { bestDist = d; nearest = c; } });
+      selectCity(nearest.id, true); } (function setupMapPan() { const svg = document.getElementById('indonesia-map-svg');
+      let dragging = false; let startX = 0, startY = 0; const startDrag = (clientX, clientY, target) => {
+        if (target.closest('.city-pin-group')) return; dragging = true; startX = clientX - state.panX;
+        startY = clientY - state.panY; }; const moveDrag = (clientX, clientY) => { if (!dragging) return;
+        state.panX = clientX - startX; state.panY = clientY - startY; updateMapTransform(); };
+      svg.addEventListener('pointerdown', (e) => startDrag(e.clientX, e.clientY, e.target));
+      window.addEventListener('pointermove', (e) => moveDrag(e.clientX, e.clientY));
+      window.addEventListener('pointerup', () => { dragging = false; }); svg.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) { startDrag(e.touches[0].clientX, e.touches[0].clientY, e.target); } }, { passive: true });
+      svg.addEventListener('touchmove', (e) => { if (e.touches.length === 1 && dragging) {
+          moveDrag(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: true });
+      svg.addEventListener('touchend', () => { dragging = false; }); })();
+    /* 7. MEMILIH KOTA, RENDER PANEL SUHU BERGAMBAR & PRAKIRAAN 7 HARI */
+    function applyCityToUI(city, entry) {
+      document.getElementById('scenery-svg-container').innerHTML = generateScenerySVG(city, entry, false);
+      document.getElementById('detail-city-name').textContent = city.name;
+      document.getElementById('detail-city-prov').textContent = city.prov;
+      document.getElementById('detail-temp-main').textContent = formatTemp(entry.temp);
+      document.getElementById('detail-condition').textContent = entry.cond;
+      document.getElementById('detail-landmark-text').textContent = city.landmark;
+      document.getElementById('detail-city-desc').textContent = city.desc;
+      const badge = document.getElementById('detail-featured-badge'); if (city.featured) { badge.textContent = city.featured;
+        badge.style.display = 'inline-block'; } else { badge.style.display = 'none'; }
+      document.getElementById('detail-feels').textContent = formatTemp(entry.feels);
+      document.getElementById('detail-humidity').textContent = `${entry.hum}%`;
+      document.getElementById('detail-wind').textContent = `${entry.wind} km/j`;
+      document.getElementById('detail-uv').textContent = `UV ${entry.uv} • ${entry.press} hPa`; updateStatusBadges(entry);
+      renderHourlyChart(entry); renderBodyEffect(city, entry); renderQuickCities(); renderMapPins();
+      renderForecast7Days(city, entry); } async function selectCity(cityId, notify = false) {
+      const city = getCityById(cityId); state.selectedCityId = city.id; const initialEntry = getActiveWeather(city);
+      applyCityToUI(city, initialEntry); if (notify) { showToast(`Memuat suhu wilayah ${city.name}, ${city.prov}`); }
+      if (state.autoSync && navigator.onLine) { const liveEntry = await fetchOpenMeteoForCity(city, false);
+        if (state.selectedCityId === city.id) { applyCityToUI(city, liveEntry); } } } function renderHourlyChart(entry) {
+      const hours = ['06:00', '09:00', '12:00', '15:00', '18:00', '21:00'];
+      const vals = entry.hourly || [25, 28, 30, 31, 28, 26]; const minC = Math.min(...vals); const maxC = Math.max(...vals);
+      document.getElementById('hourly-range-label').textContent =
+        `Min ${formatTemp(minC)} / Maks ${formatTemp(maxC)}`; const svg = document.getElementById('hourly-curve-svg');
+      const coords = vals.map((t, idx) => { const x = 25 + idx * 62;
+        const norm = (t - (minC - 2)) / ((maxC + 2) - (minC - 2) || 1); const y = 58 - norm * 42; return { x, y, t }; });
+      const polyPoints = coords.map(p => `${p.x},${p.y}`).join(' '); const areaPoints = `25,68 ${polyPoints} 335,68`;
+      svg.innerHTML = ` <defs> <linearGradient id="hourlyFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f97316" stop-opacity="0.32"/>
+            <stop offset="100%" stop-color="#f97316" stop-opacity="0.0"/> </linearGradient> </defs>
+        <polygon points="${areaPoints}" fill="url(#hourlyFill)"/>
+        <polyline points="${polyPoints}" fill="none" stroke="#f97316" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        ${coords.map(p => ` <circle cx="${p.x}" cy="${p.y}" r="4.2" fill="#ffffff" stroke="#f97316" stroke-width="2.5"/>
+        `).join('')} `; document.getElementById('hourly-slots').innerHTML = vals.map((t, idx) => ` <div class="slot-chip">
+          <div style="font-size:12px; font-weight:800; color:var(--text-primary);">${formatTemp(t, false)}</div>
+          <div style="font-size:10px; color:var(--text-muted); font-weight:600;">${hours[idx]}</div> </div> `).join(''); }
+    /* 7B. PANEL EFEK SUHU PADA TUBUH (VISUAL + PENJELASAN) */
+    const BODY_ZONES = [ { name: 'Dingin', range: '< 20°C', color: '#38bdf8', response: 'Pembuluh menyempit + menggigil',
+        labels: { brain: ['Hipotalamus aktif', 'menaikkan panas'], heart: ['Pembuluh darah', 'menyempit'], skin: ['Kulit pucat &', 'merinding'], limb: ['Menggigil: otot', 'hasilkan panas'] },
+        effects: ['Tangan & kaki terasa dingin dan pucat karena aliran darah ke tepi berkurang.', 'Otot dan sendi kaku, daya tahan tubuh menurun sehingga mudah flu/batuk.', 'Jika terlalu lama: hipotermia ringan (menggigil hebat, bicara tidak jelas, mengantuk).'],
+        mechanism: ['Vasokonstriksi: pembuluh darah kulit menyempit agar panas tertahan di tubuh bagian inti.', 'Menggigil: otot berkontraksi cepat dan menghasilkan panas.', 'Bulu kuduk berdiri dan metabolisme naik (termogenesis) untuk menambah panas.'],
+        tips: ['Pakai pakaian berlapis, lindungi kepala, tangan, dan kaki.', 'Minum minuman hangat dan makan cukup kalori.', 'Bergerak ringan untuk memancing panas tubuh, hindari pakaian basah.']
+      }, { name: 'Nyaman', range: '20–27°C', color: '#22c55e', response: 'Seimbang, tubuh hemat energi',
+        labels: { brain: ['Hipotalamus', 'stabil, nyaman'], heart: ['Detak jantung', 'normal'], skin: ['Aliran darah', 'kulit normal'], limb: ['Tubuh hemat', 'energi'] },
+        effects: ['Tubuh bekerja paling efisien, fokus dan suasana hati cenderung baik.', 'Tidur lebih nyenyak dan risiko stres panas sangat rendah.', 'Tetap butuh cairan cukup walau tidak terasa haus.'],
+        mechanism: ['Produksi panas metabolisme seimbang dengan panas yang dilepas lewat kulit.', 'Hipotalamus hanya melakukan penyesuaian kecil pada aliran darah kulit.', 'Suhu inti tubuh stabil di sekitar 36,5–37,5°C.'],
+        tips: ['Waktu yang pas untuk olahraga atau aktivitas luar ruangan.', 'Tetap minum air putih secara teratur.', 'Gunakan tabir surya jika indeks UV tinggi.']
+      }, { name: 'Hangat', range: '28–32°C', color: '#facc15', response: 'Pembuluh melebar + keringat tipis',
+        labels: { brain: ['Hipotalamus mulai', 'memicu pendinginan'], heart: ['Jantung sedikit', 'lebih cepat'], skin: ['Pembuluh darah', 'kulit melebar'], limb: ['Keringat tipis', 'mulai keluar'] },
+        effects: ['Mulai berkeringat dan lebih cepat haus.', 'Sedikit lelah dan konsentrasi bisa menurun.', 'Kulit terasa lembap, terutama jika kelembaban udara tinggi.'],
+        mechanism: ['Vasodilatasi: pembuluh darah kulit melebar agar panas lepas ke udara.', 'Kelenjar keringat aktif, penguapan keringat mendinginkan kulit.', 'Denyut jantung naik sedikit untuk mengalirkan lebih banyak darah ke kulit.'],
+        tips: ['Minum air putih rutin sebelum terasa haus.', 'Pakai baju katun longgar berwarna terang.', 'Kurangi aktivitas berat jam 11.00–15.00, pakai topi atau payung.']
+      }, { name: 'Panas', range: '33–38°C', color: '#f97316', response: 'Keringat deras, jantung bekerja keras',
+        labels: { brain: ['Hipotalamus kerja', 'keras mendinginkan'], heart: ['Denyut naik,', 'tubuh cepat lelah'], skin: ['Keringat deras,', 'kulit memerah'], limb: ['Risiko kram &', 'dehidrasi'] },
+        effects: ['Kehilangan cairan dan elektrolit lewat keringat: pusing, lemas, kram otot.', 'Risiko kelelahan akibat panas (heat exhaustion) dan biang keringat.', 'Kulit memerah, kepala terasa berat, mudah emosi.'],
+        mechanism: ['Produksi keringat mencapai puncak, pembuluh kulit melebar maksimal.', 'Jantung memompa lebih banyak darah ke kulit sehingga bebannya naik.', 'Saat kelembaban tinggi, keringat sulit menguap sehingga pendinginan kurang efektif.'],
+        tips: ['Minum 2–3 liter air per hari, tambahkan elektrolit/oralit bila banyak berkeringat.', 'Istirahat di tempat teduh tiap 30–60 menit.', 'Kompres dingin di leher, ketiak, dan lipatan paha; hindari kafein dan alkohol.']
+      }, { name: 'Ekstrem', range: '≥ 39°C', color: '#dc2626', response: 'Mekanisme pendinginan bisa kewalahan',
+        labels: { brain: ['Termostat tubuh', 'bisa kewalahan'], heart: ['Beban jantung', 'sangat berat'], skin: ['Risiko sengatan', 'panas (heat stroke)'], limb: ['Segera cari tempat', 'teduh & dingin'] },
+        effects: ['Risiko sengatan panas (heat stroke): suhu inti di atas 40°C, bingung, pingsan.', 'Mual, muntah, kulit sangat panas (kering atau basah), denyut sangat cepat.', 'Organ vital dapat terganggu jika tidak segera ditangani.'],
+        mechanism: ['Kemampuan berkeringat bisa menurun atau gagal.', 'Hipotalamus kewalahan sehingga suhu inti naik tak terkendali.', 'Darah dialihkan ke kulit, pasokan ke organ vital berkurang.'],
+        tips: ['Hindari beraktivitas di luar ruangan, pindah ke tempat sejuk.', 'Dinginkan tubuh dengan air, kipas, dan kompres; minum sedikit-sedikit.', 'Jika bingung, pingsan, atau tidak berkeringat, segera hubungi layanan darurat (112) atau ke fasilitas kesehatan.']
+      } ]; function getBodyZoneIndex(feelsC) { if (feelsC < 20) return 0; if (feelsC < 28) return 1;
+      if (feelsC < 33) return 2; if (feelsC < 39) return 3; return 4; } function generateBodySVG(zi, z) { const c = z.color;
+      const vw = [1.2, 2, 3, 4.5, 6][zi]; const limb = zi === 0 ? '#bfdbfe' : '#f1c27d';
+      const beat = [1.6, 1.3, 1.1, 0.8, 0.55][zi]; const dropCount = [0, 0, 2, 4, 6][zi];
+      const drops = [[168, 32], [192, 30], [172, 128], [190, 142], [140, 120], [220, 120]] .slice(0, dropCount)
+        .map((p, i) => `<path class="anim-rain" style="animation-delay:${(i * 0.25).toFixed(2)}s" transform="translate(${p[0]},${p[1]})" d="M0,-6 C4,0 4,5 0,5 C-4,5 -4,0 0,-6Z" fill="#38bdf8"/>`).join('');
+      const vessels = zi === 0
+        ? `<g stroke="#b91c1c" stroke-width="${vw}" opacity="0.55" stroke-linecap="round"><line x1="180" y1="84" x2="180" y2="168"/></g>`
+        : `<g stroke="#dc2626" stroke-width="${vw}" opacity="${zi === 1 ? 0.35 : 0.6}" stroke-linecap="round">
+             <line x1="180" y1="84" x2="180" y2="168"/>
+             <line x1="132" y1="94" x2="128" y2="168"/><line x1="228" y1="94" x2="232" y2="168"/>
+             <line x1="166" y1="180" x2="166" y2="262"/><line x1="194" y1="180" x2="194" y2="262"/> </g>`; const shiver = zi === 0
+        ? `<g class="anim-shiver" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round">
+             <path d="M108,100 q-7,7 0,14 q7,7 0,14"/><path d="M252,100 q7,7 0,14 q-7,7 0,14"/> </g>` : '';
+      const t = (x, y, lines) => `
+        <text x="${x}" y="${y}" font-size="10.5" font-weight="800" style="fill:var(--text-primary)">${lines[0]}</text>
+        <text x="${x}" y="${y + 12}" font-size="10" font-weight="600" style="fill:var(--text-muted)">${lines[1]}</text>`;
+      return ` <svg viewBox="0 0 360 290" style="width:100%; height:auto; display:block;">
+        <ellipse cx="180" cy="152" rx="80" ry="134" fill="${c}" opacity="0.16"/>
+        <rect x="120" y="84" width="22" height="92" rx="11" fill="${limb}" transform="rotate(8 131 84)"/>
+        <rect x="218" y="84" width="22" height="92" rx="11" fill="${limb}" transform="rotate(-8 229 84)"/>
+        <rect x="154" y="168" width="24" height="106" rx="12" fill="${limb}"/>
+        <rect x="182" y="168" width="24" height="106" rx="12" fill="${limb}"/>
+        <rect x="173" y="66" width="14" height="14" fill="#e0ac69"/>
+        <rect x="148" y="76" width="64" height="100" rx="26" fill="#f1c27d"/>
+        <rect x="148" y="76" width="64" height="100" rx="26" fill="${c}" opacity="0.28"/>
+        <circle cx="180" cy="48" r="22" fill="#f1c27d"/> <circle cx="180" cy="48" r="22" fill="${c}" opacity="0.28"/>
+        <path d="M158 44c0-14 10-22 22-22s22 8 22 22c-4-7-10-10-22-10s-18 3-22 10z" fill="#0f172a"/>
+        <circle cx="172" cy="52" r="1.8" fill="#0f172a"/><circle cx="188" cy="52" r="1.8" fill="#0f172a"/> ${vessels}
+        <circle cx="180" cy="42" r="5" fill="${c}" stroke="#fff" stroke-width="1.8"/>
+        <path class="anim-heart" style="animation-duration:calc(${beat}s / var(--anim-speed))" transform="translate(192,108) scale(1.5)" d="M0,4 C-8,-4 -4,-10 0,-5 C4,-10 8,-4 0,4Z" fill="#ef4444"/>
+        ${drops} ${shiver} <g stroke="${c}" stroke-width="1.5" fill="none" stroke-dasharray="3 3">
+          <line x1="176" y1="42" x2="112" y2="30"/> <line x1="193" y1="108" x2="244" y2="92"/>
+          <line x1="232" y1="150" x2="244" y2="172"/> <line x1="156" y1="232" x2="112" y2="226"/> </g> ${t(4, 24, z.labels.brain)}
+        ${t(246, 86, z.labels.heart)} ${t(246, 186, z.labels.skin)} ${t(4, 222, z.labels.limb)} </svg>`; }
+    function renderBodyEffect(city, entry) { const holder = document.getElementById('body-effect-content');
+      const badge = document.getElementById('body-zone-badge'); if (!holder || !badge) return;
+      const feels = typeof entry.feels === 'number' ? entry.feels : entry.temp; const zi = getBodyZoneIndex(feels);
+      const z = BODY_ZONES[zi]; const pos = Math.max(2, Math.min(98, ((feels - 15) / 30) * 100));
+      badge.textContent = `${z.name} • ${formatTemp(feels)}`; badge.style.background = z.color;
+      badge.style.color = zi === 2 ? '#0f172a' : '#ffffff'; const humidNote = (entry.hum >= 70 && entry.temp >= 30)
+        ? `<div class="body-humid-note">💧 Kelembaban ${entry.hum}% cukup tinggi: keringat sulit menguap, sehingga tubuh terasa lebih panas dari angka suhunya dan pendinginan alami kurang efektif.</div>`
+        : ''; const list = arr => `<ul>${arr.map(i => `<li>${i}</li>`).join('')}</ul>`; holder.innerHTML = `
+        <div class="body-scale"> <div class="scale-bar"><div class="scale-marker" style="left:${pos}%"></div></div>
+          <div class="scale-labels"><span>Dingin</span><span>Nyaman</span><span>Hangat</span><span>Panas</span><span>Ekstrem</span></div>
+        </div> <div class="body-visual">${generateBodySVG(zi, z)}</div> <div class="body-flow">
+          <span class="flow-chip">🌡️ Sensor kulit & darah</span><span class="flow-arrow">→</span>
+          <span class="flow-chip">🧠 Hipotalamus</span><span class="flow-arrow">→</span>
+          <span class="flow-chip" style="border-color:${z.color};">⚙️ ${z.response}</span> </div> ${humidNote}
+        <div class="body-info-grid"> <div class="body-info-card" style="border-left-color:${z.color};">
+            <h4>🩺 Efek terhadap kondisi tubuh (zona ${z.name}, ${z.range})</h4>${list(z.effects)} </div>
+          <div class="body-info-card" style="border-left-color:#2563eb;">
+            <h4>🧠 Cara tubuh menstabilkan suhu secara otomatis</h4>${list(z.mechanism)}
+            <div style="font-size:11.5px; color:var(--text-muted); margin-top:6px;">Suhu inti tubuh dijaga sekitar 37°C oleh hipotalamus (termostat tubuh).</div>
+          </div> <div class="body-info-card" style="border-left-color:#16a34a;"> <h4>✅ Tips menjaga tubuh</h4>${list(z.tips)}
+          </div> </div> <div class="body-disclaimer">Informasi bersifat edukasi umum dan bukan pengganti saran medis.</div> `; }
+    function renderQuickCities() {
+      const featuredIds = ['tuban', 'surabaya', 'jakarta', 'bandung', 'medan', 'denpasar', 'makassar', 'jayapura'];
+      const grid = document.getElementById('quick-cities-grid'); grid.innerHTML = featuredIds.map(id => {
+        const c = getCityById(id); const w = getActiveWeather(c); const active = c.id === state.selectedCityId; return `
+          <button class="mini-city-card ${active ? 'active' : ''}" onclick="selectCity('${c.id}', true)">
+            <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+              <span style="font-size:12.5px; font-weight:800; color:var(--text-primary);">${c.name}</span>
+              <span style="font-size:12.5px; font-weight:800; color:var(--accent);">${formatTemp(w.temp)}</span> </div>
+            <span style="font-size:11px; color:var(--text-secondary);">${w.cond}</span> </button> `; }).join(''); }
+    function renderForecast7Days(city, entry) {
+      document.getElementById('forecast-city-title').textContent = `${city.name}, ${city.prov}`;
+      const dayNames = ['Hari Ini', 'Hari ke-2', 'Hari ke-3', 'Hari ke-4', 'Hari ke-5', 'Hari ke-6', 'Hari ke-7'];
+      const temps = entry.forecast7 || [entry.temp, entry.temp + 1, entry.temp - 1, entry.temp, entry.temp + 1, entry.temp - 1, entry.temp];
+      document.getElementById('forecast-grid').innerHTML = dayNames.map((d, i) => { const t = temps[i] ?? entry.temp;
+        const isToday = i === 0; const isRain = (i === 2 || i === 5) && entry.sky === 'rain';
+        const condLabel = isToday ? entry.cond : (isRain ? 'Hujan Ringan' : (i % 2 === 0 ? 'Cerah Berawan' : 'Cerah'));
+        const iconSvg = condLabel.includes('Hujan')
+          ? `<svg width="44" height="44" viewBox="0 0 48 48"><path d="M12 28h24a7 7 0 0 0 .5-13.97A10 10 0 0 0 17 16a6 6 0 0 0-5 12z" fill="#94a3b8"/><line x1="18" y1="33" x2="15" y2="41" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/><line x1="28" y1="33" x2="25" y2="41" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/></svg>`
+          : `<svg width="44" height="44" viewBox="0 0 48 48"><circle cx="28" cy="18" r="9" fill="#facc15"/><path d="M12 34h22a6.5 6.5 0 0 0 .5-12.97A9 9 0 0 0 16.5 22.5 5.5 5.5 0 0 0 12 34z" fill="${isToday ? '#e2e8f0' : '#cbd5e1'}"/></svg>`;
+        return ` <div class="forecast-day-card ${isToday ? 'today' : ''}">
+            <div style="font-size:13px; font-weight:800;">${d}</div> ${iconSvg}
+            <div style="font-size:24px; font-weight:900;">${formatTemp(t)}</div>
+            <div style="font-size:12px; color:${isToday ? '#fb923c' : 'var(--accent)'}; font-weight:700;">${condLabel}</div>
+            <div style="font-size:11px; opacity:0.78;">Kelembaban ${Math.min(95, entry.hum + (i % 3) * 2)}%</div> </div> `;
+      }).join(''); }
+    /* 8. PENCARIAN KOTA INDONESIA & LUAR NEGERI (OPEN-METEO GEOCODING) + GPS */
+    let geocodeTimer = null; function handleSearchInput(val) { const box = document.getElementById('search-results');
+      const q = val.trim(); if (!q) { box.classList.remove('open'); return; } const ql = q.toLowerCase();
+      const localMatches = getAllCities().filter( c => c.name.toLowerCase().includes(ql) || c.prov.toLowerCase().includes(ql)
+      ).slice(0, 6); let html = ''; if (localMatches.length > 0) {
+        html += `<div class="search-group-title">Kota Terdaftar (Indonesia & Tersimpan)</div>`; html += localMatches.map(c => {
+          const w = getActiveWeather(c); return ` <button class="search-item" onclick="pickLocalCity('${c.id}')"> <div>
+                <strong>${c.name}</strong> <span style="font-size:11.5px; color:var(--text-muted); margin-left:6px;">${c.prov}</span>
+              </div> <strong style="color:var(--accent);">${formatTemp(w.temp)}</strong> </button> `; }).join(''); }
+      if (navigator.onLine && q.length >= 2) {
+        html += `<div class="search-group-title">Pencarian Global (Open-Meteo)</div><div id="global-geo-items" style="padding:10px 14px; font-size:12px; color:var(--text-muted);">Mencari kota "${q}"...</div>`;
+      } else if (localMatches.length === 0) {
+        html = `<div style="padding:12px 14px; font-size:12.5px; color:var(--text-muted);">Kota tidak ditemukan (mode offline mencari kota lokal)</div>`;
+      } box.innerHTML = html; box.classList.add('open'); clearTimeout(geocodeTimer); if (navigator.onLine && q.length >= 2) {
+        geocodeTimer = setTimeout(() => runGlobalGeocode(q), 280); } } async function runGlobalGeocode(query) {
+      const target = document.getElementById('global-geo-items'); if (!target) return; try {
+        const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=5&language=id&format=json`;
+        const resp = await fetch(url); if (!resp.ok) throw new Error('Geocoding gagal'); const data = await resp.json();
+        const results = data.results || []; if (results.length === 0) { target.innerHTML = 'Tidak ada hasil global cocok.';
+          return; } const parent = target.parentElement; target.remove(); results.forEach(item => {
+          const slug = `geo-${item.id || `${Math.round(item.latitude * 100)}-${Math.round(item.longitude * 100)}`}`;
+          const regionLabel = [item.admin1, item.country].filter(Boolean).join(', ') || 'Global';
+          const btn = document.createElement('button'); btn.className = 'search-item'; btn.innerHTML = ` <div>
+              <strong>${item.name}</strong>
+              <span style="font-size:11.5px; color:var(--text-muted); margin-left:6px;">${regionLabel}</span> </div>
+            <span style="font-size:11px; font-weight:700; color:#2563eb;">🌍 Pilih</span> `;
+          btn.onclick = () => pickGlobalPlace(slug, item.name, regionLabel, item.latitude, item.longitude);
+          parent.appendChild(btn); }); } catch (e) { if (target) target.innerHTML = 'Pencarian global gagal dimuat.'; } }
+    function pickLocalCity(id) { document.getElementById('search-results').classList.remove('open');
+      document.getElementById('global-search').value = ''; switchView('dashboard'); selectCity(id, true); }
+    function pickGlobalPlace(id, name, prov, lat, lon) { document.getElementById('search-results').classList.remove('open');
+      document.getElementById('global-search').value = ''; switchView('dashboard');
+      const scene = Math.abs(lat) > 25 ? 'mountain' : 'city'; const newCity = { id, name, prov, region: 'global', lat, lon,
+        x: 500, y: 220, temp: 28, feels: 29, hum: 75, wind: 14, uv: 6, press: 1012, cond: 'Cerah Berawan', sky: 'sunny', scene,
+        landmark: `${name} • Koordinat ${lat.toFixed(2)}, ${lon.toFixed(2)}`,
+        desc: `Lokasi ${name} (${prov}) dipantau melalui koordinat geografis real-time.`, hourly: [24, 26, 28, 29, 27, 25],
+        forecast7: [28, 29, 27, 28, 29, 27, 28] }; dynamicCities[id] = newCity; saveWeatherCache(); selectCity(id, true); }
+    function detectGPSLocation() { if (!navigator.geolocation) { showToast('Peramban tidak mendukung fitur GPS'); return; }
+      showToast('Mendeteksi lokasi GPS Anda...'); navigator.geolocation.getCurrentPosition( (pos) => {
+          const { latitude, longitude } = pos.coords; let closest = INDONESIA_CITIES[0]; let minKm = Infinity;
+          INDONESIA_CITIES.forEach(c => { const dLat = (c.lat - latitude) * 111;
+            const dLon = (c.lon - longitude) * 111 * Math.cos((latitude * Math.PI) / 180); const km = Math.hypot(dLat, dLon);
+            if (km < minKm) { minKm = km; closest = c; } }); if (minKm <= 65) { switchView('dashboard');
+            selectCity(closest.id, true); showToast(`Lokasi GPS terdeteksi dekat ${closest.name}`); } else {
+            const gpsId = 'gps-current';
+            pickGlobalPlace(gpsId, 'Lokasi GPS Saya', `Koordinat (${latitude.toFixed(2)}, ${longitude.toFixed(2)})`, latitude, longitude);
+          } }, () => { showToast('Akses lokasi ditolak atau tidak tersedia'); } ); } document.addEventListener('click', (e) => {
+      if (!e.target.closest('.search-box')) { document.getElementById('search-results').classList.remove('open'); } });
+    /* 9. NAVIGASI MENU & PENGATURAN (TERMASUK SINKRONISASI & HAPUS CACHE) */
+    function switchView(viewName) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById(`view-${viewName}`); if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(btn => { btn.classList.toggle('active', btn.dataset.view === viewName);
+      }); document.getElementById('sidebar').classList.remove('open'); } function toggleMobileSidebar() {
+      document.getElementById('sidebar').classList.toggle('open'); } function setUnit(unit) { state.unit = unit;
+      document.getElementById('btn-unit-c').classList.toggle('active', unit === 'C');
+      document.getElementById('btn-unit-f').classList.toggle('active', unit === 'F');
+      document.getElementById('setting-unit').value = unit; savePrefs(); const city = getCityById(state.selectedCityId);
+      applyCityToUI(city, getActiveWeather(city)); } function setTheme(theme) { state.theme = theme;
+      document.body.classList.toggle('dark-theme', theme === 'dark'); document.getElementById('setting-theme').value = theme;
+      savePrefs(); } function setAutoSync(enabled) { state.autoSync = Boolean(enabled);
+      document.getElementById('setting-auto-sync').value = String(state.autoSync); savePrefs(); if (state.autoSync) {
+        syncCurrentCity(true); } } function setAnimSpeed(speed) { state.animSpeed = speed;
+      document.documentElement.style.setProperty('--anim-speed', speed);
+      document.getElementById('setting-anim').value = speed; savePrefs(); } function applyUserName(name) {
+      const clean = name.trim() || 'muhammad afif fakhrullah'; state.userName = clean;
+      document.getElementById('sidebar-user-name').textContent = clean;
+      document.getElementById('header-user-name').textContent = clean; document.getElementById('setting-name').value = clean;
+    } function saveSettings() { const newName = document.getElementById('setting-name').value;
+      const newDefaultCity = document.getElementById('setting-default-city').value; applyUserName(newName);
+      state.defaultCityId = newDefaultCity; savePrefs(); selectCity(newDefaultCity, true);
+      showToast('Pengaturan berhasil disimpan!'); } function clearWeatherCache() { weatherCache = {}; dynamicCities = {};
+      try { localStorage.removeItem(CACHE_KEY); } catch (e) {} populateDefaultCitySelect();
+      const city = getCityById(state.selectedCityId); applyCityToUI(city, buildFallbackEntry(city, 'offline'));
+      showToast('Cache cuaca dihapus — kembali ke cadangan lokal'); } function populateDefaultCitySelect() {
+      const select = document.getElementById('setting-default-city'); select.innerHTML = getAllCities().map(c =>
+        `<option value="${c.id}">${c.name} (${c.prov})</option>` ).join(''); select.value = state.defaultCityId; }
+    let toastTimer = null; function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg;
+      el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2700); }
+    /* 10. INISIALISASI APLIKASI SAAT HALAMAN DIBUKA */
+    function initApp() { loadPrefsAndCache(); populateDefaultCitySelect();
+      document.getElementById('city-count-badge').textContent = `${INDONESIA_CITIES.length} Kota Terdaftar`;
+      applyUserName(state.userName); setTheme(state.theme); setAnimSpeed(state.animSpeed);
+      document.getElementById('setting-unit').value = state.unit;
+      document.getElementById('setting-auto-sync').value = String(state.autoSync);
+      document.getElementById('btn-unit-c').classList.toggle('active', state.unit === 'C');
+      document.getElementById('btn-unit-f').classList.toggle('active', state.unit === 'F');
+      selectCity(state.selectedCityId || 'tuban', false); } window.addEventListener('online', () => {
+      showToast('Koneksi internet aktif kembali!'); if (state.autoSync) { syncCurrentCity(false); } });
+    window.addEventListener('offline', () => { const city = getCityById(state.selectedCityId);
+      applyCityToUI(city, getActiveWeather(city)); showToast('Mode offline aktif — menggunakan cache & data lokal'); });
+    window.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body> </html>
